@@ -10,6 +10,11 @@ using CSV
 # ╔═╡ 3a2ce046-95e3-4696-8a14-b0d9ffc306ce
 using DataFrames
 
+# ╔═╡ 14615b54-3236-4ad7-8809-c7b9c705bf29
+md"""
+# 4.4 Select
+"""
+
 # ╔═╡ 96b5258c-85a7-459d-a799-e1796752465d
 # ╠═╡ disabled = true
 #=╠═╡
@@ -41,10 +46,56 @@ end
 responces()
 
 # ╔═╡ 0afeb4de-a3cc-4137-b435-432d6d6af61a
-
+select(responces(), :id, :q1)
 
 # ╔═╡ 5b88404a-b96f-42be-bf91-e77e58f6ace6
+select(responces(), "id", "q1", "q2")
 
+# ╔═╡ f5170180-c46a-4bdd-8009-ae5d3f130c8d
+select(responces(), r"^q")
+
+# ╔═╡ 339c7d66-2bd3-4133-a8c5-8f94faea0f97
+select(responces(), Not(:q5))
+
+# ╔═╡ a5f82493-2b24-4f5d-a9c9-633d1c6b739a
+select(responces(), Not([:q4, :q5]))
+
+# ╔═╡ 96e09bb5-bd65-4cef-83ff-0c4ee21064ab
+select(responces(), :q5, :)
+
+# ╔═╡ f555c5aa-0556-40ee-97f8-bf5b046ebdf2
+select(responces(), 1, :q5, :)
+
+# ╔═╡ dd587538-bfd7-49cc-a7c0-bcec04c2ea7f
+responces()
+
+# ╔═╡ 5a4b3590-fc59-42d7-a833-b3f537fc8c3b
+select(responces(), 1)
+
+# ╔═╡ 053bd8c6-e90d-4a33-92ba-638c0731db07
+select(responces(), 1 => "participant", :q1 => "age", :q2 => "nationality")
+
+# ╔═╡ 3a274f16-0e27-45fe-b967-84709ec50ae0
+renames = (1 => "participant", :q1 => "age", :q2 => "nationality")
+
+# ╔═╡ 9eeac26b-6300-4fc7-b841-9d38444f75e3
+typeof(renames)
+
+# ╔═╡ 3e0e9754-dff8-47d7-9f76-7cbdf20904e5
+md"""
+# 4.5 Types and Categorical Data
+"""
+
+# ╔═╡ 6038b1bf-35d1-4108-83fa-519b990fea8a
+function wrong_types()
+	id = 1:4
+	date = ["28-01-2018", "03-04-2019", "01-08-2018", "22-11-2020"]
+	age = ["abloscent", "adult", "infant", "adult"]
+	DataFrame(; id, date, age)
+end
+
+# ╔═╡ 2d799284-fac8-4998-8db4-dfe324facb19
+wrong_types()
 
 # ╔═╡ 00000000-0000-0000-0000-000000000001
 PLUTO_PROJECT_TOML_CONTENTS = """
@@ -469,6 +520,7 @@ uuid = "23338594-aafe-5451-b93e-139f81909106"
 """
 
 # ╔═╡ Cell order:
+# ╟─14615b54-3236-4ad7-8809-c7b9c705bf29
 # ╠═bdd09f6a-eb88-11f1-ae6f-a327070371a0
 # ╠═3a2ce046-95e3-4696-8a14-b0d9ffc306ce
 # ╠═96b5258c-85a7-459d-a799-e1796752465d
@@ -478,5 +530,18 @@ uuid = "23338594-aafe-5451-b93e-139f81909106"
 # ╠═e9cb8b39-01a2-4f37-9758-fdbd1fd4da73
 # ╠═0afeb4de-a3cc-4137-b435-432d6d6af61a
 # ╠═5b88404a-b96f-42be-bf91-e77e58f6ace6
+# ╠═f5170180-c46a-4bdd-8009-ae5d3f130c8d
+# ╠═339c7d66-2bd3-4133-a8c5-8f94faea0f97
+# ╠═a5f82493-2b24-4f5d-a9c9-633d1c6b739a
+# ╠═96e09bb5-bd65-4cef-83ff-0c4ee21064ab
+# ╠═f555c5aa-0556-40ee-97f8-bf5b046ebdf2
+# ╠═dd587538-bfd7-49cc-a7c0-bcec04c2ea7f
+# ╠═5a4b3590-fc59-42d7-a833-b3f537fc8c3b
+# ╠═053bd8c6-e90d-4a33-92ba-638c0731db07
+# ╠═3a274f16-0e27-45fe-b967-84709ec50ae0
+# ╠═9eeac26b-6300-4fc7-b841-9d38444f75e3
+# ╟─3e0e9754-dff8-47d7-9f76-7cbdf20904e5
+# ╠═6038b1bf-35d1-4108-83fa-519b990fea8a
+# ╠═2d799284-fac8-4998-8db4-dfe324facb19
 # ╟─00000000-0000-0000-0000-000000000001
 # ╟─00000000-0000-0000-0000-000000000002
