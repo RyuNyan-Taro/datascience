@@ -10,6 +10,12 @@ using CSV
 # ╔═╡ 3a2ce046-95e3-4696-8a14-b0d9ffc306ce
 using DataFrames
 
+# ╔═╡ 5b2546d4-a86a-4282-a6dc-92267fd761ca
+using Dates
+
+# ╔═╡ c36e130e-17b6-4a6a-b9f6-16af426c616e
+using CategoricalArrays
+
 # ╔═╡ 14615b54-3236-4ad7-8809-c7b9c705bf29
 md"""
 # 4.4 Select
@@ -22,7 +28,10 @@ md"""
   ╠═╡ =#
 
 # ╔═╡ 65784924-0874-4600-8c9d-dc8fc57d29a9
+# ╠═╡ disabled = true
+#=╠═╡
 df = CSV.read("grades.csv", DataFrame)
+  ╠═╡ =#
 
 # ╔═╡ 524f97c2-faaf-4318-b786-c102f6f6952e
 function grades_2020()
@@ -90,21 +99,90 @@ md"""
 function wrong_types()
 	id = 1:4
 	date = ["28-01-2018", "03-04-2019", "01-08-2018", "22-11-2020"]
-	age = ["abloscent", "adult", "infant", "adult"]
+	age = ["adolescent", "adult", "infant", "adult"]
 	DataFrame(; id, date, age)
 end
 
+# ╔═╡ bd902b49-c812-4ad4-98ff-f0a801134411
+
+
 # ╔═╡ 2d799284-fac8-4998-8db4-dfe324facb19
-wrong_types()
+sort(wrong_types(), :date)
+
+# ╔═╡ 832ed7b5-2dcb-4c36-bc9f-97cc284c6ed0
+function fix_date_column(df::DataFrame)
+	strings2dates(dates::Vector) = Date.(dates, dateformat"dd-mm-yyyy")
+	dates = strings2dates(df[!, :date])
+	df[!, :date] = dates
+	df
+end
+
+# ╔═╡ 0d0061f5-01af-4c45-ad9c-efc57138e666
+fix_date_column(wrong_types())
+
+# ╔═╡ ca8895eb-d425-4383-9169-ca9ec24eaf1d
+sort(wrong_types(), :age)
+
+# ╔═╡ faabe76b-a423-4410-a69c-38ddb405a9cf
+function fix_age_column(df::DataFrame)
+	levels = ["infant", "adolescent", "adult"]
+	ages = categorical(df[!, :age]; levels, ordered=true)
+	df[!, :age] = ages
+	df
+end
+
+# ╔═╡ 5a58f6f4-ba11-49ee-9d77-dbc9198ede96
+fix_age_column(wrong_types())
+
+# ╔═╡ 03fe536a-f597-44d8-b71e-96dfcec5a0b8
+function correct_types()
+	df = wrong_types()
+	df = fix_date_column(df)
+	df = fix_age_column(df)
+	df
+end
+
+# ╔═╡ a31a92ac-f272-42d3-b727-2765b2471ac2
+correct_types()
+
+# ╔═╡ 5522e087-2465-4af7-b8b2-9fb6c210b1c3
+begin
+
+	a = df[1, :age]
+	b = df[2, :age]
+	a < b
+
+end
+
+# ╔═╡ 855086ca-b203-4a80-a74c-02b4487c0b63
+
+
+# ╔═╡ 6c503688-b1c4-4e7e-9db1-b0fbc033bf98
+# ╠═╡ disabled = true
+#=╠═╡
+begin
+	df = fix_date_column(wrong_types())
+	sort(df, :date)
+end
+  ╠═╡ =#
+
+# ╔═╡ 8072e0c1-d46a-4480-8c01-6cebfae16fe7
+begin
+	df = fix_age_column(wrong_types())
+	sort(df, :age)
+end
 
 # ╔═╡ 00000000-0000-0000-0000-000000000001
 PLUTO_PROJECT_TOML_CONTENTS = """
 [deps]
 CSV = "336ed68f-0bac-5ca0-87d4-7b16caf5d00b"
+CategoricalArrays = "324d7699-5711-5eae-9e2f-1d82baa6b597"
 DataFrames = "a93c6f00-e57d-5684-b7b6-d8193f3e46c0"
+Dates = "ade2ca70-3891-5945-98fb-dc099432e06a"
 
 [compat]
 CSV = "~1.3.0"
+CategoricalArrays = "~1.1.1"
 DataFrames = "~1.8.3"
 """
 
@@ -114,7 +192,7 @@ PLUTO_MANIFEST_TOML_CONTENTS = """
 
 julia_version = "1.13.3"
 manifest_format = "2.1"
-project_hash = "c1f182f4ee836e1ba2b2c3ae048098c3c2e76d5d"
+project_hash = "f8780d89721711b7d769ee66cf833566a8224004"
 
 [[deps.ArgTools]]
 uuid = "0dad84c5-d112-42e6-8d28-ef12dabb789f"
@@ -144,6 +222,29 @@ version = "1.3.0"
     DataDecimals = "3e2245cb-6932-498d-a7cf-39d39de8bde3"
     FilePathsBase = "48062228-2e41-5def-b9a4-89aafe57970f"
     InlineStrings = "842dd82b-1e85-43dc-bf29-5d0ee9dffc48"
+
+[[deps.CategoricalArrays]]
+deps = ["Compat", "DataAPI", "Future", "Missings", "Printf", "Requires", "Statistics", "Unicode"]
+git-tree-sha1 = "20ff1463035a170b25eba2ef9823bb9ad51635e4"
+registries = "General"
+uuid = "324d7699-5711-5eae-9e2f-1d82baa6b597"
+version = "1.1.1"
+
+    [deps.CategoricalArrays.extensions]
+    CategoricalArraysArrowExt = "Arrow"
+    CategoricalArraysJSONExt = "JSON"
+    CategoricalArraysRecipesBaseExt = "RecipesBase"
+    CategoricalArraysSentinelArraysExt = "SentinelArrays"
+    CategoricalArraysStatsBaseExt = "StatsBase"
+    CategoricalArraysStructTypesExt = "StructTypes"
+
+    [deps.CategoricalArrays.weakdeps]
+    Arrow = "69666777-d1a9-59fb-9406-91d4454c9d45"
+    JSON = "682c06a0-de6a-54ab-a142-c8b1cf79cde6"
+    RecipesBase = "3cdcf5f2-1ef4-517c-9805-6587b60abb01"
+    SentinelArrays = "91c51154-3ec4-41a3-a24f-3f23e20d615c"
+    StatsBase = "2913bbd2-ae8a-5f71-8c99-4fb6c76f3a91"
+    StructTypes = "856f2bd8-1eba-4b0a-8007-ebc267875bd4"
 
 [[deps.CodecZlib]]
 deps = ["TranscodingStreams", "Zlib_jll"]
@@ -414,6 +515,13 @@ registries = "General"
 uuid = "189a3867-3050-52da-a836-e630ba90ab69"
 version = "1.2.2"
 
+[[deps.Requires]]
+deps = ["UUIDs"]
+git-tree-sha1 = "62389eeff14780bfe55195b7204c0d8738436d64"
+registries = "General"
+uuid = "ae029012-a4dd-5104-9daa-d747884805df"
+version = "1.3.1"
+
 [[deps.SHA]]
 uuid = "ea8e919c-243c-51af-8825-aaa63cd721ce"
 version = "1.0.0"
@@ -542,6 +650,20 @@ uuid = "23338594-aafe-5451-b93e-139f81909106"
 # ╠═9eeac26b-6300-4fc7-b841-9d38444f75e3
 # ╟─3e0e9754-dff8-47d7-9f76-7cbdf20904e5
 # ╠═6038b1bf-35d1-4108-83fa-519b990fea8a
+# ╠═bd902b49-c812-4ad4-98ff-f0a801134411
 # ╠═2d799284-fac8-4998-8db4-dfe324facb19
+# ╠═5b2546d4-a86a-4282-a6dc-92267fd761ca
+# ╠═832ed7b5-2dcb-4c36-bc9f-97cc284c6ed0
+# ╠═0d0061f5-01af-4c45-ad9c-efc57138e666
+# ╠═6c503688-b1c4-4e7e-9db1-b0fbc033bf98
+# ╠═ca8895eb-d425-4383-9169-ca9ec24eaf1d
+# ╠═c36e130e-17b6-4a6a-b9f6-16af426c616e
+# ╠═faabe76b-a423-4410-a69c-38ddb405a9cf
+# ╠═5a58f6f4-ba11-49ee-9d77-dbc9198ede96
+# ╠═8072e0c1-d46a-4480-8c01-6cebfae16fe7
+# ╠═03fe536a-f597-44d8-b71e-96dfcec5a0b8
+# ╠═a31a92ac-f272-42d3-b727-2765b2471ac2
+# ╠═5522e087-2465-4af7-b8b2-9fb6c210b1c3
+# ╠═855086ca-b203-4a80-a74c-02b4487c0b63
 # ╟─00000000-0000-0000-0000-000000000001
 # ╟─00000000-0000-0000-0000-000000000002
