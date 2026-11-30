@@ -168,6 +168,30 @@ end
 grades_2021()
 
 # ╔═╡ f0827a83-cb6f-4a24-a5b5-f52de5270d24
+innerjoin(grades_2020(), grades_2021(); on=:name)
+
+# ╔═╡ fcae1086-9f6d-467d-bb1e-d544350c0d43
+outerjoin(grades_2020(), grades_2021(); on=:name)
+
+# ╔═╡ e6c482bc-6292-42d2-be46-4026478aa496
+crossjoin(grades_2020(), grades_2021())
+
+# ╔═╡ e895ef7c-8904-4c3d-941f-8ba18edadb9a
+crossjoin(grades_2020(), grades_2021(); makeunique=true)
+
+# ╔═╡ 09e15b4a-669f-4a2b-84f1-2255c578dd3e
+leftjoin(grades_2020(), grades_2021(); on=:name)
+
+# ╔═╡ 000b8c1b-468a-4aea-9d52-54d64e4cb2f8
+rightjoin(grades_2020(), grades_2021(); on=:name)
+
+# ╔═╡ 3dc153c0-6443-4530-91dc-3c6d9bc59686
+semijoin(grades_2020(), grades_2021(); on=:name)
+
+# ╔═╡ 1c283037-9585-461b-8f66-11d92027de20
+antijoin(grades_2020(), grades_2021(); on=:name)
+
+# ╔═╡ e605cbbc-a506-414e-9f1a-d02bfbfc7e57
 
 
 # ╔═╡ 6c503688-b1c4-4e7e-9db1-b0fbc033bf98
@@ -681,5 +705,13 @@ uuid = "23338594-aafe-5451-b93e-139f81909106"
 # ╠═ae4fb8ab-20b6-463b-b405-1d2ad092825c
 # ╠═4cd2f041-e8e0-4f41-9798-4a0a5e6671d9
 # ╠═f0827a83-cb6f-4a24-a5b5-f52de5270d24
+# ╠═fcae1086-9f6d-467d-bb1e-d544350c0d43
+# ╠═e6c482bc-6292-42d2-be46-4026478aa496
+# ╠═e895ef7c-8904-4c3d-941f-8ba18edadb9a
+# ╠═09e15b4a-669f-4a2b-84f1-2255c578dd3e
+# ╠═000b8c1b-468a-4aea-9d52-54d64e4cb2f8
+# ╠═3dc153c0-6443-4530-91dc-3c6d9bc59686
+# ╠═1c283037-9585-461b-8f66-11d92027de20
+# ╠═e605cbbc-a506-414e-9f1a-d02bfbfc7e57
 # ╟─00000000-0000-0000-0000-000000000001
 # ╟─00000000-0000-0000-0000-000000000002
