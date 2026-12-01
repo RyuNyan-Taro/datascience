@@ -120,6 +120,15 @@ end
 # ╔═╡ 0d0061f5-01af-4c45-ad9c-efc57138e666
 fix_date_column(wrong_types())
 
+# ╔═╡ 6c503688-b1c4-4e7e-9db1-b0fbc033bf98
+# ╠═╡ disabled = true
+#=╠═╡
+begin
+	df = fix_date_column(wrong_types())
+	sort(df, :date)
+end
+  ╠═╡ =#
+
 # ╔═╡ ca8895eb-d425-4383-9169-ca9ec24eaf1d
 sort(wrong_types(), :age)
 
@@ -144,15 +153,6 @@ end
 
 # ╔═╡ a31a92ac-f272-42d3-b727-2765b2471ac2
 correct_types()
-
-# ╔═╡ 5522e087-2465-4af7-b8b2-9fb6c210b1c3
-begin
-
-	a = df[1, :age]
-	b = df[2, :age]
-	a < b
-
-end
 
 # ╔═╡ 855086ca-b203-4a80-a74c-02b4487c0b63
 md"# 4.6 Join"
@@ -192,22 +192,77 @@ semijoin(grades_2020(), grades_2021(); on=:name)
 antijoin(grades_2020(), grades_2021(); on=:name)
 
 # ╔═╡ e605cbbc-a506-414e-9f1a-d02bfbfc7e57
+md"# 4.7 Variable Transformations"
 
+# ╔═╡ 7ed3b8b3-4e74-4053-a9c7-60f232363258
+grades_2020()
 
-# ╔═╡ 6c503688-b1c4-4e7e-9db1-b0fbc033bf98
-# ╠═╡ disabled = true
-#=╠═╡
+# ╔═╡ 40e17045-f603-45fb-8b0d-d793bc7a0a0d
+plus_one(grades) = grades .+ 1
+
+# ╔═╡ 7ffec7a7-1d83-4cd7-b0fa-26f627f7db32
+add_one(grades) = grades .+ 1
+
+# ╔═╡ 03fb0bc0-af45-4cfe-a8af-96a740f05dd9
+transform(grades_2020(), :grade_2020 => plus_one)
+
+# ╔═╡ 635f1ddf-16ef-400a-bf85-f7f2d9f1358b
+transform(grades_2020(), :grade_2020 => add_one)
+
+# ╔═╡ aa07b3ee-f991-48d1-9e57-ca5f9ffe1750
+transform(grades_2020(), :grade_2020 => plus_one => :grade_2020)
+
+# ╔═╡ 47639668-b6b2-4e21-94c3-e56db564e7da
+transform(grades_2020(), :grade_2020 => plus_one; renamecols=false)
+
+# ╔═╡ 54c9508d-f174-4577-bee5-c7db2cca2a67
+select(grades_2020(), :, :grade_2020 => plus_one => :grade_2020)
+
+# ╔═╡ 5522e087-2465-4af7-b8b2-9fb6c210b1c3
 begin
-	df = fix_date_column(wrong_types())
-	sort(df, :date)
+
+	a = df[1, :age]
+	b = df[2, :age]
+	a < b
+
 end
-  ╠═╡ =#
+
+# ╔═╡ 3c6f1887-7d02-4778-9089-a99def569530
+leftjoined = leftjoin(grades_2020(), grades_2021(); on=:name)
+
+# ╔═╡ b9b268c8-df06-4b11-a6aa-2240121429e0
+pass(A, B) = [5.5 < a || 5.5 < b for (a, b) in zip(A, B)]
+
+# ╔═╡ 86017711-8a32-4576-9f9d-fc77f0c20aa8
+transform(leftjoined, [:grade_2020, :grade_2021] => pass; renamecols=false)
+
+# ╔═╡ 3afe9a99-2c67-4ee8-9739-258d1af15394
+function only_pass()
+	leftjoined = leftjoin(grades_2020(), grades_2021(); on=:name)
+	pass(A, B) = [5.5 < a || 5.5 < b for (a, b) in zip(A, B)]
+	leftjoined = transform(leftjoined, [:grade_2020, :grade_2021] => pass => :pass)
+	passed = subset(leftjoined, :pass; skipmissing=true)
+	return passed.name
+end
+
+# ╔═╡ 317a9dc4-9530-4db9-8e25-0702998b28d6
+only_pass()
+
+# ╔═╡ 15179ee6-905d-4733-a847-0239f062095f
+begin
+df = grades_2020()
+df.grade_2020 = plus_one.(df.grade_2020)
+df
+end
 
 # ╔═╡ 8072e0c1-d46a-4480-8c01-6cebfae16fe7
+# ╠═╡ disabled = true
+#=╠═╡
 begin
 	df = fix_age_column(wrong_types())
 	sort(df, :age)
 end
+  ╠═╡ =#
 
 # ╔═╡ 00000000-0000-0000-0000-000000000001
 PLUTO_PROJECT_TOML_CONTENTS = """
@@ -712,6 +767,20 @@ uuid = "23338594-aafe-5451-b93e-139f81909106"
 # ╠═000b8c1b-468a-4aea-9d52-54d64e4cb2f8
 # ╠═3dc153c0-6443-4530-91dc-3c6d9bc59686
 # ╠═1c283037-9585-461b-8f66-11d92027de20
-# ╠═e605cbbc-a506-414e-9f1a-d02bfbfc7e57
+# ╟─e605cbbc-a506-414e-9f1a-d02bfbfc7e57
+# ╠═7ed3b8b3-4e74-4053-a9c7-60f232363258
+# ╠═40e17045-f603-45fb-8b0d-d793bc7a0a0d
+# ╠═7ffec7a7-1d83-4cd7-b0fa-26f627f7db32
+# ╠═03fb0bc0-af45-4cfe-a8af-96a740f05dd9
+# ╠═635f1ddf-16ef-400a-bf85-f7f2d9f1358b
+# ╠═aa07b3ee-f991-48d1-9e57-ca5f9ffe1750
+# ╠═47639668-b6b2-4e21-94c3-e56db564e7da
+# ╠═54c9508d-f174-4577-bee5-c7db2cca2a67
+# ╠═15179ee6-905d-4733-a847-0239f062095f
+# ╠═3c6f1887-7d02-4778-9089-a99def569530
+# ╠═b9b268c8-df06-4b11-a6aa-2240121429e0
+# ╠═86017711-8a32-4576-9f9d-fc77f0c20aa8
+# ╠═3afe9a99-2c67-4ee8-9739-258d1af15394
+# ╠═317a9dc4-9530-4db9-8e25-0702998b28d6
 # ╟─00000000-0000-0000-0000-000000000001
 # ╟─00000000-0000-0000-0000-000000000002
