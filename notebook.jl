@@ -16,6 +16,9 @@ using Dates
 # ╔═╡ c36e130e-17b6-4a6a-b9f6-16af426c616e
 using CategoricalArrays
 
+# ╔═╡ ce0cd5c4-3008-4272-b066-20d20b293050
+using Statistics
+
 # ╔═╡ 14615b54-3236-4ad7-8809-c7b9c705bf29
 md"""
 # 4.4 Select
@@ -272,9 +275,49 @@ function all_grades()
 	df1 = grades_2020()
 	df1 = select(df1, :name, :grade_2020 => :grade)
 	df2 = grades_2021()
+	df2 = select(df2, :name, :grade_2021 => :grade)
+	rename_bob2(data_col) = replace.(data_col, "Bob2" => "Bob")
+	df2 = transform(df2, :name => rename_bob2 => :name)
+	return vcat(df1, df2)
+end
 
 # ╔═╡ 25337d3a-812b-4837-902d-54c4bb239346
-Symbol("grade")
+all_grades()
+
+# ╔═╡ eec8ca8c-1765-4b79-b22d-b2545519e31c
+groupby(all_grades(), :name)
+
+# ╔═╡ 8d58d080-3a23-437f-adf8-03b6d814c3a8
+begin
+gdf = groupby(all_grades(), :name)
+combine(gdf, :grade => mean)
+end
+
+# ╔═╡ 1a5a2f6d-4f2a-46b0-a587-f919b1453a05
+begin
+group = [:A, :A, :B, :B]
+X = 1:4
+Y = 5:8
+df_1 = DataFrame(; group, X, Y)
+end
+
+# ╔═╡ 0f4938a0-83f5-43c3-a83e-da9f6e191c0a
+begin
+gdf_1 = groupby(df_1, :group)
+combine(gdf_1, [:X, :Y] .=> mean; renamecols=false)
+end
+
+# ╔═╡ 18ed71ac-d249-4882-a1cc-f86aa3cadb82
+begin
+rounded_mean(data_col) = round(Int, mean(data_col))
+combine(gdf_1, [:X, :Y] .=> rounded_mean; renamecols=false)
+end
+
+# ╔═╡ 2ab17c71-ea78-44a6-a24f-4567a5433202
+
+
+# ╔═╡ df4f7587-9e34-416f-bd70-bce506f8552d
+
 
 # ╔═╡ 00000000-0000-0000-0000-000000000001
 PLUTO_PROJECT_TOML_CONTENTS = """
@@ -283,6 +326,7 @@ CSV = "336ed68f-0bac-5ca0-87d4-7b16caf5d00b"
 CategoricalArrays = "324d7699-5711-5eae-9e2f-1d82baa6b597"
 DataFrames = "a93c6f00-e57d-5684-b7b6-d8193f3e46c0"
 Dates = "ade2ca70-3891-5945-98fb-dc099432e06a"
+Statistics = "10745b16-79ce-11e8-11f9-7d13ad32a3b2"
 
 [compat]
 CSV = "~1.3.0"
@@ -296,7 +340,7 @@ PLUTO_MANIFEST_TOML_CONTENTS = """
 
 julia_version = "1.13.3"
 manifest_format = "2.1"
-project_hash = "f8780d89721711b7d769ee66cf833566a8224004"
+project_hash = "60749820b083f7c5b560073a26ba286d1dfd4380"
 
 [[deps.ArgTools]]
 uuid = "0dad84c5-d112-42e6-8d28-ef12dabb789f"
@@ -797,5 +841,13 @@ uuid = "23338594-aafe-5451-b93e-139f81909106"
 # ╠═179cd77f-c27e-43f1-9fb3-d72b089faea2
 # ╠═52669c86-26fe-4bb9-a6ae-79dd15bc64c1
 # ╠═25337d3a-812b-4837-902d-54c4bb239346
+# ╠═eec8ca8c-1765-4b79-b22d-b2545519e31c
+# ╠═ce0cd5c4-3008-4272-b066-20d20b293050
+# ╠═8d58d080-3a23-437f-adf8-03b6d814c3a8
+# ╠═1a5a2f6d-4f2a-46b0-a587-f919b1453a05
+# ╠═0f4938a0-83f5-43c3-a83e-da9f6e191c0a
+# ╠═18ed71ac-d249-4882-a1cc-f86aa3cadb82
+# ╠═2ab17c71-ea78-44a6-a24f-4567a5433202
+# ╠═df4f7587-9e34-416f-bd70-bce506f8552d
 # ╟─00000000-0000-0000-0000-000000000001
 # ╟─00000000-0000-0000-0000-000000000002
