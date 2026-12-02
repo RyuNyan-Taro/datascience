@@ -143,6 +143,15 @@ end
 # ╔═╡ 5a58f6f4-ba11-49ee-9d77-dbc9198ede96
 fix_age_column(wrong_types())
 
+# ╔═╡ 8072e0c1-d46a-4480-8c01-6cebfae16fe7
+# ╠═╡ disabled = true
+#=╠═╡
+begin
+	df = fix_age_column(wrong_types())
+	sort(df, :age)
+end
+  ╠═╡ =#
+
 # ╔═╡ 03fe536a-f597-44d8-b71e-96dfcec5a0b8
 function correct_types()
 	df = wrong_types()
@@ -218,6 +227,13 @@ transform(grades_2020(), :grade_2020 => plus_one; renamecols=false)
 # ╔═╡ 54c9508d-f174-4577-bee5-c7db2cca2a67
 select(grades_2020(), :, :grade_2020 => plus_one => :grade_2020)
 
+# ╔═╡ 15179ee6-905d-4733-a847-0239f062095f
+begin
+df = grades_2020()
+df.grade_2020 = plus_one.(df.grade_2020)
+df
+end
+
 # ╔═╡ 5522e087-2465-4af7-b8b2-9fb6c210b1c3
 begin
 
@@ -248,21 +264,17 @@ end
 # ╔═╡ 317a9dc4-9530-4db9-8e25-0702998b28d6
 only_pass()
 
-# ╔═╡ 15179ee6-905d-4733-a847-0239f062095f
-begin
-df = grades_2020()
-df.grade_2020 = plus_one.(df.grade_2020)
-df
-end
+# ╔═╡ 179cd77f-c27e-43f1-9fb3-d72b089faea2
+md"# 4.8 Groupby and Combine"
 
-# ╔═╡ 8072e0c1-d46a-4480-8c01-6cebfae16fe7
-# ╠═╡ disabled = true
-#=╠═╡
-begin
-	df = fix_age_column(wrong_types())
-	sort(df, :age)
-end
-  ╠═╡ =#
+# ╔═╡ 52669c86-26fe-4bb9-a6ae-79dd15bc64c1
+function all_grades()
+	df1 = grades_2020()
+	df1 = select(df1, :name, :grade_2020 => :grade)
+	df2 = grades_2021()
+
+# ╔═╡ 25337d3a-812b-4837-902d-54c4bb239346
+Symbol("grade")
 
 # ╔═╡ 00000000-0000-0000-0000-000000000001
 PLUTO_PROJECT_TOML_CONTENTS = """
@@ -781,6 +793,9 @@ uuid = "23338594-aafe-5451-b93e-139f81909106"
 # ╠═b9b268c8-df06-4b11-a6aa-2240121429e0
 # ╠═86017711-8a32-4576-9f9d-fc77f0c20aa8
 # ╠═3afe9a99-2c67-4ee8-9739-258d1af15394
-# ╠═317a9dc4-9530-4db9-8e25-0702998b28d6
+# ╟─317a9dc4-9530-4db9-8e25-0702998b28d6
+# ╠═179cd77f-c27e-43f1-9fb3-d72b089faea2
+# ╠═52669c86-26fe-4bb9-a6ae-79dd15bc64c1
+# ╠═25337d3a-812b-4837-902d-54c4bb239346
 # ╟─00000000-0000-0000-0000-000000000001
 # ╟─00000000-0000-0000-0000-000000000002
