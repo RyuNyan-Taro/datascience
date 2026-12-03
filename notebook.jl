@@ -314,9 +314,87 @@ combine(gdf_1, [:X, :Y] .=> rounded_mean; renamecols=false)
 end
 
 # ╔═╡ 2ab17c71-ea78-44a6-a24f-4567a5433202
+md"# 4.9 Missing Data"
 
+# ╔═╡ 44cd2be0-cf6e-4d68-8d7e-05088ead10df
+begin
+df_missing = DataFrame(;
+   name=[missing, "Sally", "Alice", "Hank"],
+   age=[17, missing, 20, 19], 
+   grade_2020=[5.0, 1.0, missing, 4.0],
+)
+end
+
+# ╔═╡ e1f3d271-a0e0-4a7d-b708-77cd33aeb058
+typeof(missing)
+
+# ╔═╡ dce0a132-620f-4b85-a5b2-621e697d0139
+missing + 1
+
+# ╔═╡ f9af6be1-43c4-4c8c-918e-60a3c3fcc194
+missing - 1
+
+# ╔═╡ 0c8d18ad-ca7e-40dc-bf83-6e822c905722
+missing * 1
+
+# ╔═╡ e65abc2e-4208-4877-9153-17b3e36a998d
+1 * missing
+
+# ╔═╡ b86aa94c-aeb9-45aa-8bd2-ed253c105167
+missing / 1
 
 # ╔═╡ df4f7587-9e34-416f-bd70-bce506f8552d
+missing == 1
+
+# ╔═╡ e4caa8a4-d0f5-4b37-8b01-027192d4a964
+missing === 1
+
+# ╔═╡ 00b02f60-bbfc-4bee-b65e-6d57550fe3a3
+missing == missing
+
+# ╔═╡ a906f4cd-ac83-4233-b820-7616860321b9
+missing > 1
+
+# ╔═╡ 15fa6e93-0344-41c6-8a7c-5e1676a37cad
+ismissing(missing)
+
+# ╔═╡ f638202f-7f25-4c94-a035-a612a298d505
+ismissing(1)
+
+# ╔═╡ 63fc449e-96dc-4765-926b-3cfa530fa1b0
+dropmissing(df_missing)
+
+# ╔═╡ d780a131-4ca5-48a0-a946-cc5d09a555b8
+dropmissing(df_missing, :name)
+
+# ╔═╡ 16010e9d-fddb-4207-9a78-f791182828f2
+typeof(:name)
+
+# ╔═╡ 09d2b974-90d9-42c0-8121-970418850e2a
+dropmissing(df_missing, [:name, :age])
+
+# ╔═╡ bb2b67ed-1802-400f-90f6-0aa35c717956
+filter(:name => ismissing, df_missing)
+
+# ╔═╡ 3b4acefa-a9f8-4a03-b9be-6068b3f66242
+filter(:name => !ismissing, df_missing)
+
+# ╔═╡ adbb45d8-9b93-4715-bffb-7f889e0578ab
+!true
+
+# ╔═╡ 197d2c00-5b2a-44c5-9271-1ea245d6c6ab
+coalesce.([missing, "some value", missing], "zero")
+
+# ╔═╡ 674562d3-ffc2-4f02-ba7b-4816477fc5b8
+transform(df_missing, :name => ByRow(x -> coalesce(x, "John Doe")); renamecols=false)
+
+# ╔═╡ 1686b624-cfba-4b3a-a505-3fae9dd834c8
+combine(df_missing, :grade_2020 => mean)
+
+# ╔═╡ 028b6e0e-57c3-4bad-89d1-4e72ae21e1e3
+combine(df_missing, :grade_2020 => mean ∘ skipmissing)
+
+# ╔═╡ b54d0794-e81f-4ceb-a210-a0cd87f6756d
 
 
 # ╔═╡ 00000000-0000-0000-0000-000000000001
@@ -847,7 +925,31 @@ uuid = "23338594-aafe-5451-b93e-139f81909106"
 # ╠═1a5a2f6d-4f2a-46b0-a587-f919b1453a05
 # ╠═0f4938a0-83f5-43c3-a83e-da9f6e191c0a
 # ╠═18ed71ac-d249-4882-a1cc-f86aa3cadb82
-# ╠═2ab17c71-ea78-44a6-a24f-4567a5433202
+# ╟─2ab17c71-ea78-44a6-a24f-4567a5433202
+# ╠═44cd2be0-cf6e-4d68-8d7e-05088ead10df
+# ╠═e1f3d271-a0e0-4a7d-b708-77cd33aeb058
+# ╠═dce0a132-620f-4b85-a5b2-621e697d0139
+# ╠═f9af6be1-43c4-4c8c-918e-60a3c3fcc194
+# ╠═0c8d18ad-ca7e-40dc-bf83-6e822c905722
+# ╠═e65abc2e-4208-4877-9153-17b3e36a998d
+# ╠═b86aa94c-aeb9-45aa-8bd2-ed253c105167
 # ╠═df4f7587-9e34-416f-bd70-bce506f8552d
+# ╠═e4caa8a4-d0f5-4b37-8b01-027192d4a964
+# ╠═00b02f60-bbfc-4bee-b65e-6d57550fe3a3
+# ╠═a906f4cd-ac83-4233-b820-7616860321b9
+# ╠═15fa6e93-0344-41c6-8a7c-5e1676a37cad
+# ╠═f638202f-7f25-4c94-a035-a612a298d505
+# ╠═63fc449e-96dc-4765-926b-3cfa530fa1b0
+# ╠═d780a131-4ca5-48a0-a946-cc5d09a555b8
+# ╠═16010e9d-fddb-4207-9a78-f791182828f2
+# ╠═09d2b974-90d9-42c0-8121-970418850e2a
+# ╠═bb2b67ed-1802-400f-90f6-0aa35c717956
+# ╠═3b4acefa-a9f8-4a03-b9be-6068b3f66242
+# ╠═adbb45d8-9b93-4715-bffb-7f889e0578ab
+# ╠═197d2c00-5b2a-44c5-9271-1ea245d6c6ab
+# ╠═674562d3-ffc2-4f02-ba7b-4816477fc5b8
+# ╠═1686b624-cfba-4b3a-a505-3fae9dd834c8
+# ╠═028b6e0e-57c3-4bad-89d1-4e72ae21e1e3
+# ╠═b54d0794-e81f-4ceb-a210-a0cd87f6756d
 # ╟─00000000-0000-0000-0000-000000000001
 # ╟─00000000-0000-0000-0000-000000000002
