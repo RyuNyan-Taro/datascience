@@ -19,6 +19,9 @@ using CategoricalArrays
 # ╔═╡ ce0cd5c4-3008-4272-b066-20d20b293050
 using Statistics
 
+# ╔═╡ e480f26b-c0ee-4c3e-a584-a099553510bf
+using Random
+
 # ╔═╡ 14615b54-3236-4ad7-8809-c7b9c705bf29
 md"""
 # 4.4 Select
@@ -231,20 +234,14 @@ transform(grades_2020(), :grade_2020 => plus_one; renamecols=false)
 select(grades_2020(), :, :grade_2020 => plus_one => :grade_2020)
 
 # ╔═╡ 15179ee6-905d-4733-a847-0239f062095f
+# ╠═╡ disabled = true
+#=╠═╡
 begin
 df = grades_2020()
 df.grade_2020 = plus_one.(df.grade_2020)
 df
 end
-
-# ╔═╡ 5522e087-2465-4af7-b8b2-9fb6c210b1c3
-begin
-
-	a = df[1, :age]
-	b = df[2, :age]
-	a < b
-
-end
+  ╠═╡ =#
 
 # ╔═╡ 3c6f1887-7d02-4778-9089-a99def569530
 leftjoined = leftjoin(grades_2020(), grades_2021(); on=:name)
@@ -395,6 +392,68 @@ combine(df_missing, :grade_2020 => mean)
 combine(df_missing, :grade_2020 => mean ∘ skipmissing)
 
 # ╔═╡ b54d0794-e81f-4ceb-a210-a0cd87f6756d
+md"# 4.10 Performance"
+
+# ╔═╡ 36863f9d-ef5c-4a26-a30a-3819472f0d86
+@allocated select(responces(), :id, :q1)
+
+# ╔═╡ 677d1175-c4e4-4b12-8e33-f60a1655eeb1
+@allocated select!(responces(), :id, :q1)
+
+# ╔═╡ 9cba8f70-a6f8-4bb4-bd70-892f5bd3c981
+begin
+res_df = responces()
+@allocated col = res_df[:, :id]
+	@allocated col = res_df[!, :id]
+en
+
+# ╔═╡ 49a65599-bbe1-4c1d-b3fb-0069cd3d69cf
+
+
+# ╔═╡ 888fd313-194d-422d-96cb-7ae48b1d190c
+# ╠═╡ disabled = true
+#=╠═╡
+df = CSV.read("grades.csv", DataFrame)
+  ╠═╡ =#
+
+# ╔═╡ 58f3d66f-165a-4c9d-be74-b6a4c3dfc67e
+df = DataFrame(Cfiles = filter(endswith(".csv"), readdir())
+df = CSV.read(files, DataFrame)SV.File("grades.csv"))
+
+# ╔═╡ dd8d582e-8ab4-43fa-b6fb-21789ed2b770
+begin
+files = filter(endswith(".csv"), readdir())
+df = CSV.read(files, DataFrame)
+end
+
+# ╔═╡ 5522e087-2465-4af7-b8b2-9fb6c210b1c3
+begin
+
+	a = df[1, :age]
+	b = df[2, :age]
+	a < b
+
+end
+
+# ╔═╡ b936d712-0985-4b4e-b778-e2d802291e5d
+typeof(categorical(["A", "B", "C"]))
+
+# ╔═╡ 2193117e-3eb3-455b-92ad-df2c202b3c1b
+typeof(categorical(["A", "B", "C"], compress=true))
+
+# ╔═╡ f6752c31-3791-4df5-aa8c-34e4e2f5d596
+one_mi_vec = rand(["A", "B", "C", "D"], 1_000_000)
+
+# ╔═╡ bf9d11c7-b02c-4ead-93d7-ea27c409cd29
+Base.summarysize(categorical(one_mi_vec))
+
+# ╔═╡ f5503402-91b9-43c3-8cf9-72b2e872e997
+Base.summarysize(one_mi_vec)
+
+# ╔═╡ 304b84ec-94e9-463f-bbb0-5272aaf55426
+Base.summarysize(categorical(one_mi_vec; compress=true))
+
+# ╔═╡ 30e7c5d8-1085-400d-9600-985d4bdc0574
 
 
 # ╔═╡ 00000000-0000-0000-0000-000000000001
@@ -404,6 +463,7 @@ CSV = "336ed68f-0bac-5ca0-87d4-7b16caf5d00b"
 CategoricalArrays = "324d7699-5711-5eae-9e2f-1d82baa6b597"
 DataFrames = "a93c6f00-e57d-5684-b7b6-d8193f3e46c0"
 Dates = "ade2ca70-3891-5945-98fb-dc099432e06a"
+Random = "9a3f8284-a2c9-5f02-9a11-845980a1fd5c"
 Statistics = "10745b16-79ce-11e8-11f9-7d13ad32a3b2"
 
 [compat]
@@ -418,7 +478,7 @@ PLUTO_MANIFEST_TOML_CONTENTS = """
 
 julia_version = "1.13.3"
 manifest_format = "2.1"
-project_hash = "60749820b083f7c5b560073a26ba286d1dfd4380"
+project_hash = "3cdaf98f393c919b7e368fd2768a477d685e519b"
 
 [[deps.ArgTools]]
 uuid = "0dad84c5-d112-42e6-8d28-ef12dabb789f"
@@ -950,6 +1010,21 @@ uuid = "23338594-aafe-5451-b93e-139f81909106"
 # ╠═674562d3-ffc2-4f02-ba7b-4816477fc5b8
 # ╠═1686b624-cfba-4b3a-a505-3fae9dd834c8
 # ╠═028b6e0e-57c3-4bad-89d1-4e72ae21e1e3
-# ╠═b54d0794-e81f-4ceb-a210-a0cd87f6756d
+# ╟─b54d0794-e81f-4ceb-a210-a0cd87f6756d
+# ╠═36863f9d-ef5c-4a26-a30a-3819472f0d86
+# ╠═677d1175-c4e4-4b12-8e33-f60a1655eeb1
+# ╠═9cba8f70-a6f8-4bb4-bd70-892f5bd3c981
+# ╠═49a65599-bbe1-4c1d-b3fb-0069cd3d69cf
+# ╠═888fd313-194d-422d-96cb-7ae48b1d190c
+# ╠═58f3d66f-165a-4c9d-be74-b6a4c3dfc67e
+# ╠═dd8d582e-8ab4-43fa-b6fb-21789ed2b770
+# ╠═b936d712-0985-4b4e-b778-e2d802291e5d
+# ╠═2193117e-3eb3-455b-92ad-df2c202b3c1b
+# ╠═e480f26b-c0ee-4c3e-a584-a099553510bf
+# ╠═f6752c31-3791-4df5-aa8c-34e4e2f5d596
+# ╠═bf9d11c7-b02c-4ead-93d7-ea27c409cd29
+# ╠═f5503402-91b9-43c3-8cf9-72b2e872e997
+# ╠═304b84ec-94e9-463f-bbb0-5272aaf55426
+# ╠═30e7c5d8-1085-400d-9600-985d4bdc0574
 # ╟─00000000-0000-0000-0000-000000000001
 # ╟─00000000-0000-0000-0000-000000000002
