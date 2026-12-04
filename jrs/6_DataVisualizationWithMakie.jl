@@ -7,6 +7,9 @@ using InteractiveUtils
 # ╔═╡ ba320aa8-efe1-11f1-be5c-c5c0529c5807
 using CairoMakie
 
+# ╔═╡ 00d157f2-2fd4-41e5-ad20-36700db89a55
+using Distributions
+
 # ╔═╡ 5dc5f4b0-273c-40c9-8d01-cf3760cdc58f
 using Random: seed!
 
@@ -154,6 +157,51 @@ end
 fig_bubbles(xyz)
 
 # ╔═╡ 9e89b500-a0de-4155-a19e-4ba221441121
+function demo_figure()
+	x=y= range(-2.3, 2.3, length=100)
+	z=-2x .* exp.(-x .^2 .- (y') .^2)
+
+	μσpairs=[[4,2],[2,0.5],[-1,2],[0.25,1],[-4,2],[8,1.5]]
+
+	xs=range(0, 4π, 100)
+	ys=[sin.(xs), cos.(xs), -sin.(xs), -cos.(xs), 0.5cos.(xs), -0.5cos.(xs)]
+	labs=["sin(x)","cos(x)","-sin(x)","-cos(x)","cos(x)/2","-cos(x)/2"]
+
+	fig = Figure(figure_padding=(10,15,5,35),
+		size=(900, 600), fontsize=20)
+	ax1 = Axis(fig[1, 1]; xlabel="x", ylabel="y")
+	ax2 = Axis(fig[1, 2]; xlabel="x", ylabel="y")
+	ax3 = Axis(fig[2, 1:2]; xlabel="x", ylabel="y")
+	obj = contourf!(ax1, x, y, z; levels=30)
+	Colorbar(fig[1, 1, Top()], obj;
+		vertical=false, 
+		tellheight=false, 
+		tellwidth=false, 
+		valign=:top
+		)
+
+	for μσ in μσpairs
+		density!(ax2, rand(Distributions.Normal(μσ...), 1000);
+			label="$(μσ[1]),$(μσ[2])")
+	end
+	Legend(fig[1, 2, Top()], ax2;
+	  orientation=:horizontal, 
+	  nbanks=2, 
+	  backgroundcolor =:transparent, 
+	  tellheight=false, 
+	  valign=:center,
+	  )
+	limits!(ax2, -10, 15, 0, 1)
+	[lines!(ax3, xs, y, label="$(labs[i])") for (i, y) in enumerate(ys)]
+	limits!(ax3, 0, 4π, -1, 1)
+	Legend(fig[2, 1:2, Top()], ax3, orientation=:horizontal)
+	fig
+end
+
+# ╔═╡ 9f6c292d-1a33-4537-b682-bd9b226c1dc0
+demo_figure()
+
+# ╔═╡ c2bd916b-d748-4468-a48a-9688676b41ff
 
 
 # ╔═╡ 5ff78190-a772-47ad-8896-d1f9d2b2736b
@@ -163,10 +211,12 @@ fig_bubbles(xyz)
 PLUTO_PROJECT_TOML_CONTENTS = """
 [deps]
 CairoMakie = "13f3f980-e62b-5c42-98c6-ff1f3baf88f0"
+Distributions = "31c24e10-a181-5473-b8eb-7969acd0382f"
 Random = "9a3f8284-a2c9-5f02-9a11-845980a1fd5c"
 
 [compat]
 CairoMakie = "~0.15.17"
+Distributions = "~0.25.136"
 """
 
 # ╔═╡ 00000000-0000-0000-0000-000000000002
@@ -175,7 +225,7 @@ PLUTO_MANIFEST_TOML_CONTENTS = """
 
 julia_version = "1.13.3"
 manifest_format = "2.1"
-project_hash = "33db1ed94dec42b0e090bd6dc598ead912b9566e"
+project_hash = "907561d1d0a8a371f49a4f7e42157be5795b1399"
 
 [[deps.AbstractFFTs]]
 deps = ["LinearAlgebra"]
@@ -2094,6 +2144,7 @@ uuid = "23338594-aafe-5451-b93e-139f81909106"
 
 # ╔═╡ Cell order:
 # ╠═ba320aa8-efe1-11f1-be5c-c5c0529c5807
+# ╠═00d157f2-2fd4-41e5-ad20-36700db89a55
 # ╠═99c76e5e-c0bc-4320-86c3-2df1eb85dcd1
 # ╠═37cc6299-6649-4dd8-b3ba-0c659af3535b
 # ╠═49e1f6ef-6911-434a-a51a-74bf91763b16
@@ -2116,6 +2167,8 @@ uuid = "23338594-aafe-5451-b93e-139f81909106"
 # ╠═f11dddf2-34b2-4d39-b292-015b5eb34df3
 # ╠═a8fa660d-9cc3-4af7-acbb-2f68faf0ccfb
 # ╠═9e89b500-a0de-4155-a19e-4ba221441121
+# ╠═9f6c292d-1a33-4537-b682-bd9b226c1dc0
+# ╠═c2bd916b-d748-4468-a48a-9688676b41ff
 # ╠═5ff78190-a772-47ad-8896-d1f9d2b2736b
 # ╟─00000000-0000-0000-0000-000000000001
 # ╟─00000000-0000-0000-0000-000000000002
