@@ -282,6 +282,30 @@ end
 # ╔═╡ 06a3cdb7-0608-483f-8c00-f0e1762e4072
 multiple_lines()
 
+# ╔═╡ 21eb332e-caea-4835-917d-221cf735ee1d
+function multiple_scatters_and_lines()
+	x = collect(0:10)
+	cycle = Cycle([:color, :linestyle, :marker], covary=true)
+	set_theme!(Lines=(cycle=cycle,), Scatter=(cycle=cycle,))
+	fig = Figure(size=(600, 400), font="CMU Serif")
+	ax = Axis(fig[1, 1], xlabel=L"x", ylabel=L"f(x,a)")
+	for i in x
+		lines!(ax, x, i .* x; label=L"%$i x")
+		scatter!(ax, x, i .* x; markersize=13, strokewidth=0.25, 
+			label=L"%$i x")
+	end
+	axislegend(L"f(x)"; merge=true, position=:lt, nbanks=2, labelsize=14)
+	text!(L"f(x,a) = ax", position=(4, 80))
+	set_theme!()
+	fig
+end
+
+# ╔═╡ ee53a9ba-2fa7-445a-ac63-dbdbb78abdc0
+multiple_scatters_and_lines()
+
+# ╔═╡ 74799bbf-27ed-4bf4-9155-56c394b6210f
+
+
 # ╔═╡ 00000000-0000-0000-0000-000000000001
 PLUTO_PROJECT_TOML_CONTENTS = """
 [deps]
@@ -2256,5 +2280,8 @@ uuid = "23338594-aafe-5451-b93e-139f81909106"
 # ╠═e47a4a0c-0894-45f5-92d6-aaab496d2475
 # ╠═d9fa6e24-8c3b-4b7d-97bb-c26b30b27196
 # ╠═06a3cdb7-0608-483f-8c00-f0e1762e4072
+# ╠═21eb332e-caea-4835-917d-221cf735ee1d
+# ╠═ee53a9ba-2fa7-445a-ac63-dbdbb78abdc0
+# ╠═74799bbf-27ed-4bf4-9155-56c394b6210f
 # ╟─00000000-0000-0000-0000-000000000001
 # ╟─00000000-0000-0000-0000-000000000002
