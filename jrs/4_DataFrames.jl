@@ -33,12 +33,6 @@ md"""
 
   ╠═╡ =#
 
-# ╔═╡ 65784924-0874-4600-8c9d-dc8fc57d29a9
-# ╠═╡ disabled = true
-#=╠═╡
-df = CSV.read("grades.csv", DataFrame)
-  ╠═╡ =#
-
 # ╔═╡ 524f97c2-faaf-4318-b786-c102f6f6952e
 function grades_2020()
     name = ["Sally", "Bob", "Alice", "Hank"]
@@ -126,15 +120,6 @@ end
 # ╔═╡ 0d0061f5-01af-4c45-ad9c-efc57138e666
 fix_date_column(wrong_types())
 
-# ╔═╡ 6c503688-b1c4-4e7e-9db1-b0fbc033bf98
-# ╠═╡ disabled = true
-#=╠═╡
-begin
-	df = fix_date_column(wrong_types())
-	sort(df, :date)
-end
-  ╠═╡ =#
-
 # ╔═╡ ca8895eb-d425-4383-9169-ca9ec24eaf1d
 sort(wrong_types(), :age)
 
@@ -148,15 +133,6 @@ end
 
 # ╔═╡ 5a58f6f4-ba11-49ee-9d77-dbc9198ede96
 fix_age_column(wrong_types())
-
-# ╔═╡ 8072e0c1-d46a-4480-8c01-6cebfae16fe7
-# ╠═╡ disabled = true
-#=╠═╡
-begin
-	df = fix_age_column(wrong_types())
-	sort(df, :age)
-end
-  ╠═╡ =#
 
 # ╔═╡ 03fe536a-f597-44d8-b71e-96dfcec5a0b8
 function correct_types()
@@ -232,16 +208,6 @@ transform(grades_2020(), :grade_2020 => plus_one; renamecols=false)
 
 # ╔═╡ 54c9508d-f174-4577-bee5-c7db2cca2a67
 select(grades_2020(), :, :grade_2020 => plus_one => :grade_2020)
-
-# ╔═╡ 15179ee6-905d-4733-a847-0239f062095f
-# ╠═╡ disabled = true
-#=╠═╡
-begin
-df = grades_2020()
-df.grade_2020 = plus_one.(df.grade_2020)
-df
-end
-  ╠═╡ =#
 
 # ╔═╡ 3c6f1887-7d02-4778-9089-a99def569530
 leftjoined = leftjoin(grades_2020(), grades_2021(); on=:name)
@@ -410,23 +376,12 @@ en
 # ╔═╡ 49a65599-bbe1-4c1d-b3fb-0069cd3d69cf
 
 
-# ╔═╡ 888fd313-194d-422d-96cb-7ae48b1d190c
-# ╠═╡ disabled = true
-#=╠═╡
-df = CSV.read("grades.csv", DataFrame)
-  ╠═╡ =#
-
 # ╔═╡ 58f3d66f-165a-4c9d-be74-b6a4c3dfc67e
 df = DataFrame(Cfiles = filter(endswith(".csv"), readdir())
 df = CSV.read(files, DataFrame)SV.File("grades.csv"))
 
-# ╔═╡ dd8d582e-8ab4-43fa-b6fb-21789ed2b770
-begin
-files = filter(endswith(".csv"), readdir())
-df = CSV.read(files, DataFrame)
-end
-
 # ╔═╡ 5522e087-2465-4af7-b8b2-9fb6c210b1c3
+#=╠═╡
 begin
 
 	a = df[1, :age]
@@ -434,6 +389,7 @@ begin
 	a < b
 
 end
+  ╠═╡ =#
 
 # ╔═╡ b936d712-0985-4b4e-b778-e2d802291e5d
 typeof(categorical(["A", "B", "C"]))
@@ -455,6 +411,54 @@ Base.summarysize(categorical(one_mi_vec; compress=true))
 
 # ╔═╡ 30e7c5d8-1085-400d-9600-985d4bdc0574
 
+
+# ╔═╡ 6c503688-b1c4-4e7e-9db1-b0fbc033bf98
+# ╠═╡ disabled = true
+#=╠═╡
+begin
+	df = fix_date_column(wrong_types())
+	sort(df, :date)
+end
+  ╠═╡ =#
+
+# ╔═╡ 65784924-0874-4600-8c9d-dc8fc57d29a9
+# ╠═╡ disabled = true
+#=╠═╡
+df = CSV.read("grades.csv", DataFrame)
+  ╠═╡ =#
+
+# ╔═╡ dd8d582e-8ab4-43fa-b6fb-21789ed2b770
+#=╠═╡
+begin
+files = filter(endswith(".csv"), readdir())
+df = CSV.read(files, DataFrame)
+end
+  ╠═╡ =#
+
+# ╔═╡ 888fd313-194d-422d-96cb-7ae48b1d190c
+# ╠═╡ disabled = true
+#=╠═╡
+df = CSV.read("grades.csv", DataFrame)
+  ╠═╡ =#
+
+# ╔═╡ 8072e0c1-d46a-4480-8c01-6cebfae16fe7
+# ╠═╡ disabled = true
+#=╠═╡
+begin
+	df = fix_age_column(wrong_types())
+	sort(df, :age)
+end
+  ╠═╡ =#
+
+# ╔═╡ 15179ee6-905d-4733-a847-0239f062095f
+# ╠═╡ disabled = true
+#=╠═╡
+begin
+df = grades_2020()
+df.grade_2020 = plus_one.(df.grade_2020)
+df
+end
+  ╠═╡ =#
 
 # ╔═╡ 00000000-0000-0000-0000-000000000001
 PLUTO_PROJECT_TOML_CONTENTS = """
