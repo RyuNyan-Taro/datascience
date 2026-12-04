@@ -13,6 +13,9 @@ using Distributions
 # ╔═╡ 5dc5f4b0-273c-40c9-8d01-cf3760cdc58f
 using Random: seed!
 
+# ╔═╡ 09dd9e17-2ea0-46ae-b15c-85245bc4512e
+using LaTeXStrings
+
 # ╔═╡ 99c76e5e-c0bc-4320-86c3-2df1eb85dcd1
 CairoMakie.activate!()
 
@@ -202,21 +205,95 @@ end
 demo_figure()
 
 # ╔═╡ c2bd916b-d748-4468-a48a-9688676b41ff
-
+publication_theme() = Theme(
+	fontsize=16, 
+	font="CMU Serif",
+	Axis=(
+		xlabelsize=20, xlabelpadding=-5, 
+		xgirdstyle=:dash, ygridstyle=:dash, 
+		xtickalign=1, ytickalign=1,
+		xticksize=10, yticksize=10,
+		xlabel="x", ylabel="y"
+	),
+	Legend=(framecolor=(:black, 0.5), backgroundcolor=(:white, 0.5)),
+	Colorbar=(ticksize=16, tickalign=1, spinewidth=0.5)
+)
 
 # ╔═╡ 5ff78190-a772-47ad-8896-d1f9d2b2736b
+function plot_with_legend_and_colorbar()
+	fig, ax, _ = scatterlines(1:10; label="line")
+	hm = heatmap!(ax, range(6, 9, 15), range(2, 5, 15), randn(15, 15);
+			 colormap=:Spectral_11)
+	axislegend("legend"; position=:lt)
+	Colorbar(fig[1, 2], hm, label="values")
+	colsize!(fig.layout, 1, Aspect(1, 1.0))
+	ax.title = "my custom theme"
+	fig
+end
 
+# ╔═╡ bc1627aa-bd89-4259-8fd9-7b0978af7f7f
+with_theme(plot_with_legend_and_colorbar, publication_theme())
+
+# ╔═╡ 68467f45-a23e-4d74-a6ea-5a56f66a4a79
+
+
+# ╔═╡ 7bb070bf-6f85-4459-8bd7-35d4e204b6d8
+begin
+mod_fig = (size=(600, 400), figure_padding=1, backgroundcolor=:grey90)
+mod_ax = (; aspect=DataAspect(), xlabel=L"x", ylabel=L"y")
+cbar = (; height=Relative(4/5))
+with_theme(publication_theme(); mod_fig..., Axis=mod_ax, Colorbar=cbar) do plot_with_legend_and_colorbar()
+end
+end
+
+# ╔═╡ 8e81c096-c7a5-4dd5-8b08-d9afdf6c8e7c
+md"# 6.6 Using LateXStrings"
+
+# ╔═╡ 8baa11cd-ff1c-4d23-aa7d-b9a2f752dc20
+function Latex_strings()
+	x = 0:0.05:4pi
+	lines(x, x -> sin(3x) / (cos(x) + 2) / x;
+	 label=L"\frac{\sin(3x)}{x(\cos(x)+2)}",
+	 figure=(; size=(600, 400)), axis=(; xlabel=L"x")
+	 )
+	lines!(x, x -> cos(x) / x; label=L"\cos(x)/x")
+	lines!(x, x -> exp(-x); label=L"e^{-x}")
+	limits!(-0.5, 13, -0.6, 1.05)
+	axislegend(L"f(x)")
+	current_figure()
+end
+
+# ╔═╡ e47a4a0c-0894-45f5-92d6-aaab496d2475
+with_theme(Latex_strings, publication_theme())
+
+# ╔═╡ d9fa6e24-8c3b-4b7d-97bb-c26b30b27196
+function multiple_lines()
+	x = collect(0:10)
+	fig = Figure(size=(600, 400), font="CMU Serif")
+	ax = Axis(fig[1, 1], xlabel=L"x", ylabel=L"f(x, a)")
+	for i = 0:10
+		lines!(ax, x, i .* x; label=latexstring("$(i) x"))
+	end
+	axislegend(L"f(x)"; position=:lt, nbanks=2, labelsize=14)
+	text!(L"f(x,a) = ax", position=(4, 80))
+	fig
+end
+
+# ╔═╡ 06a3cdb7-0608-483f-8c00-f0e1762e4072
+multiple_lines()
 
 # ╔═╡ 00000000-0000-0000-0000-000000000001
 PLUTO_PROJECT_TOML_CONTENTS = """
 [deps]
 CairoMakie = "13f3f980-e62b-5c42-98c6-ff1f3baf88f0"
 Distributions = "31c24e10-a181-5473-b8eb-7969acd0382f"
+LaTeXStrings = "b964fa9f-0449-5b57-a5c2-d3ea65f4040f"
 Random = "9a3f8284-a2c9-5f02-9a11-845980a1fd5c"
 
 [compat]
 CairoMakie = "~0.15.17"
 Distributions = "~0.25.136"
+LaTeXStrings = "~1.4.1"
 """
 
 # ╔═╡ 00000000-0000-0000-0000-000000000002
@@ -225,7 +302,7 @@ PLUTO_MANIFEST_TOML_CONTENTS = """
 
 julia_version = "1.13.3"
 manifest_format = "2.1"
-project_hash = "907561d1d0a8a371f49a4f7e42157be5795b1399"
+project_hash = "eb16c664e815d91a0cbd6fb20303dd64731e4b6a"
 
 [[deps.AbstractFFTs]]
 deps = ["LinearAlgebra"]
@@ -2169,6 +2246,15 @@ uuid = "23338594-aafe-5451-b93e-139f81909106"
 # ╠═9e89b500-a0de-4155-a19e-4ba221441121
 # ╠═9f6c292d-1a33-4537-b682-bd9b226c1dc0
 # ╠═c2bd916b-d748-4468-a48a-9688676b41ff
-# ╠═5ff78190-a772-47ad-8896-d1f9d2b2736b
+# ╟─5ff78190-a772-47ad-8896-d1f9d2b2736b
+# ╠═bc1627aa-bd89-4259-8fd9-7b0978af7f7f
+# ╠═68467f45-a23e-4d74-a6ea-5a56f66a4a79
+# ╠═7bb070bf-6f85-4459-8bd7-35d4e204b6d8
+# ╟─8e81c096-c7a5-4dd5-8b08-d9afdf6c8e7c
+# ╠═09dd9e17-2ea0-46ae-b15c-85245bc4512e
+# ╠═8baa11cd-ff1c-4d23-aa7d-b9a2f752dc20
+# ╠═e47a4a0c-0894-45f5-92d6-aaab496d2475
+# ╠═d9fa6e24-8c3b-4b7d-97bb-c26b30b27196
+# ╠═06a3cdb7-0608-483f-8c00-f0e1762e4072
 # ╟─00000000-0000-0000-0000-000000000001
 # ╟─00000000-0000-0000-0000-000000000002
