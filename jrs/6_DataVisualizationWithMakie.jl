@@ -298,7 +298,36 @@ end
 multiple_scatters_and_lines()
 
 # ╔═╡ 74799bbf-27ed-4bf4-9155-56c394b6210f
+md"# 6.7 Colors and Colormaps"
 
+# ╔═╡ 57552c96-bc30-44bd-a133-aa0cee1b420d
+function set_colors_and_cycle()
+    # Epicycloid lines
+    x(r, k, θ) = r * (k .+ 1.0) .* cos.(θ) .- r * cos.((k .+ 1.0) .* θ)
+    y(r, k, θ) = r * (k .+ 1.0) .* sin.(θ) .- r * sin.((k .+ 1.0) .* θ)
+    θ = range(0, 6.2π, 1000)
+
+    axis = (; xlabel=L"x(\theta)", ylabel="y(\theta)",
+           title="Epicycloid", aspect=DataAspect())
+    figure = (; size=(600, 400), font="CMU Serif")
+
+    fig, ax, _ = lines(x(1, 1, θ), y(1, 1, θ); color="firebrick1", 
+                      label=L"1.0", axis=axis, figure=figure)
+    lines!(
+        ax, x(4, 2, θ), y(4, 2, θ); 
+        color=:royalblue1, label=L"2.0"
+    )
+    for k = 2.5:0.5:5.5
+        lines!(ax, x(2k, k, θ), y(2k, k, θ); label=latexstring("$(k)"))
+    end
+
+    Legend(fig[1, 2], ax, latexstring("k, r = 2k"), merge=true)
+    colsize!(fig.layout, 1, Aspect(1, 1.0))
+    fig
+end
+
+# ╔═╡ 4a525459-7b56-4aa4-9c2e-d7786054f94a
+set_colors_and_cycle()
 
 # ╔═╡ 37cc6299-6649-4dd8-b3ba-0c659af3535b
 fig = scatterlines(1:10, 1:10)
@@ -2282,6 +2311,8 @@ uuid = "23338594-aafe-5451-b93e-139f81909106"
 # ╠═06a3cdb7-0608-483f-8c00-f0e1762e4072
 # ╠═21eb332e-caea-4835-917d-221cf735ee1d
 # ╠═ee53a9ba-2fa7-445a-ac63-dbdbb78abdc0
-# ╠═74799bbf-27ed-4bf4-9155-56c394b6210f
+# ╟─74799bbf-27ed-4bf4-9155-56c394b6210f
+# ╠═57552c96-bc30-44bd-a133-aa0cee1b420d
+# ╠═4a525459-7b56-4aa4-9c2e-d7786054f94a
 # ╟─00000000-0000-0000-0000-000000000001
 # ╟─00000000-0000-0000-0000-000000000002
