@@ -7,17 +7,17 @@ using InteractiveUtils
 # ╔═╡ ba320aa8-efe1-11f1-be5c-c5c0529c5807
 using CairoMakie
 
+# ╔═╡ 00d157f2-2fd4-41e5-ad20-36700db89a55
+using Distributions
+
 # ╔═╡ 5dc5f4b0-273c-40c9-8d01-cf3760cdc58f
 using Random: seed!
 
+# ╔═╡ 09dd9e17-2ea0-46ae-b15c-85245bc4512e
+using LaTeXStrings
+
 # ╔═╡ 99c76e5e-c0bc-4320-86c3-2df1eb85dcd1
 CairoMakie.activate!()
-
-# ╔═╡ 37cc6299-6649-4dd8-b3ba-0c659af3535b
-fig = scatterlines(1:10, 1:10)
-
-# ╔═╡ 49e1f6ef-6911-434a-a51a-74bf91763b16
-fig, ax, plotobj = scatterlines(1:10)
 
 # ╔═╡ 3a2d912f-0b82-4501-a6b8-e5a7e84d2f72
 plotobj.attributes
@@ -154,19 +154,199 @@ end
 fig_bubbles(xyz)
 
 # ╔═╡ 9e89b500-a0de-4155-a19e-4ba221441121
+function demo_figure()
+	x=y= range(-2.3, 2.3, length=100)
+	z=-2x .* exp.(-x .^2 .- (y') .^2)
 
+	μσpairs=[[4,2],[2,0.5],[-1,2],[0.25,1],[-4,2],[8,1.5]]
+
+	xs=range(0, 4π, 100)
+	ys=[sin.(xs), cos.(xs), -sin.(xs), -cos.(xs), 0.5cos.(xs), -0.5cos.(xs)]
+	labs=["sin(x)","cos(x)","-sin(x)","-cos(x)","cos(x)/2","-cos(x)/2"]
+
+	fig = Figure(figure_padding=(10,15,5,35),
+		size=(900, 600), fontsize=20)
+	ax1 = Axis(fig[1, 1]; xlabel="x", ylabel="y")
+	ax2 = Axis(fig[1, 2]; xlabel="x", ylabel="y")
+	ax3 = Axis(fig[2, 1:2]; xlabel="x", ylabel="y")
+	obj = contourf!(ax1, x, y, z; levels=30)
+	Colorbar(fig[1, 1, Top()], obj;
+		vertical=false, 
+		tellheight=false, 
+		tellwidth=false, 
+		valign=:top
+		)
+
+	for μσ in μσpairs
+		density!(ax2, rand(Distributions.Normal(μσ...), 1000);
+			label="$(μσ[1]),$(μσ[2])")
+	end
+	Legend(fig[1, 2, Top()], ax2;
+	  orientation=:horizontal, 
+	  nbanks=2, 
+	  backgroundcolor =:transparent, 
+	  tellheight=false, 
+	  valign=:center,
+	  )
+	limits!(ax2, -10, 15, 0, 1)
+	[lines!(ax3, xs, y, label="$(labs[i])") for (i, y) in enumerate(ys)]
+	limits!(ax3, 0, 4π, -1, 1)
+	Legend(fig[2, 1:2, Top()], ax3, orientation=:horizontal)
+	fig
+end
+
+# ╔═╡ 9f6c292d-1a33-4537-b682-bd9b226c1dc0
+demo_figure()
+
+# ╔═╡ c2bd916b-d748-4468-a48a-9688676b41ff
+publication_theme() = Theme(
+	fontsize=16, 
+	font="CMU Serif",
+	Axis=(
+		xlabelsize=20, xlabelpadding=-5, 
+		xgirdstyle=:dash, ygridstyle=:dash, 
+		xtickalign=1, ytickalign=1,
+		xticksize=10, yticksize=10,
+		xlabel="x", ylabel="y"
+	),
+	Legend=(framecolor=(:black, 0.5), backgroundcolor=(:white, 0.5)),
+	Colorbar=(ticksize=16, tickalign=1, spinewidth=0.5)
+)
 
 # ╔═╡ 5ff78190-a772-47ad-8896-d1f9d2b2736b
+function plot_with_legend_and_colorbar()
+	fig, ax, _ = scatterlines(1:10; label="line")
+	hm = heatmap!(ax, range(6, 9, 15), range(2, 5, 15), randn(15, 15);
+			 colormap=:Spectral_11)
+	axislegend("legend"; position=:lt)
+	Colorbar(fig[1, 2], hm, label="values")
+	colsize!(fig.layout, 1, Aspect(1, 1.0))
+	ax.title = "my custom theme"
+	fig
+end
 
+# ╔═╡ bc1627aa-bd89-4259-8fd9-7b0978af7f7f
+with_theme(plot_with_legend_and_colorbar, publication_theme())
+
+# ╔═╡ 68467f45-a23e-4d74-a6ea-5a56f66a4a79
+
+
+# ╔═╡ 7bb070bf-6f85-4459-8bd7-35d4e204b6d8
+begin
+mod_fig = (size=(600, 400), figure_padding=1, backgroundcolor=:grey90)
+mod_ax = (; aspect=DataAspect(), xlabel=L"x", ylabel=L"y")
+cbar = (; height=Relative(4/5))
+with_theme(publication_theme(); mod_fig..., Axis=mod_ax, Colorbar=cbar) do plot_with_legend_and_colorbar()
+end
+end
+
+# ╔═╡ 8e81c096-c7a5-4dd5-8b08-d9afdf6c8e7c
+md"# 6.6 Using LateXStrings"
+
+# ╔═╡ 8baa11cd-ff1c-4d23-aa7d-b9a2f752dc20
+function Latex_strings()
+	x = 0:0.05:4pi
+	lines(x, x -> sin(3x) / (cos(x) + 2) / x;
+	 label=L"\frac{\sin(3x)}{x(\cos(x)+2)}",
+	 figure=(; size=(600, 400)), axis=(; xlabel=L"x")
+	 )
+	lines!(x, x -> cos(x) / x; label=L"\cos(x)/x")
+	lines!(x, x -> exp(-x); label=L"e^{-x}")
+	limits!(-0.5, 13, -0.6, 1.05)
+	axislegend(L"f(x)")
+	current_figure()
+end
+
+# ╔═╡ e47a4a0c-0894-45f5-92d6-aaab496d2475
+with_theme(Latex_strings, publication_theme())
+
+# ╔═╡ d9fa6e24-8c3b-4b7d-97bb-c26b30b27196
+function multiple_lines()
+	x = collect(0:10)
+	fig = Figure(size=(600, 400), font="CMU Serif")
+	ax = Axis(fig[1, 1], xlabel=L"x", ylabel=L"f(x, a)")
+	for i = 0:10
+		lines!(ax, x, i .* x; label=latexstring("$(i) x"))
+	end
+	axislegend(L"f(x)"; position=:lt, nbanks=2, labelsize=14)
+	text!(L"f(x,a) = ax", position=(4, 80))
+	fig
+end
+
+# ╔═╡ 06a3cdb7-0608-483f-8c00-f0e1762e4072
+multiple_lines()
+
+# ╔═╡ 21eb332e-caea-4835-917d-221cf735ee1d
+function multiple_scatters_and_lines()
+	x = collect(0:10)
+	cycle = Cycle([:color, :linestyle, :marker], covary=true)
+	set_theme!(Lines=(cycle=cycle,), Scatter=(cycle=cycle,))
+	fig = Figure(size=(600, 400), font="CMU Serif")
+	ax = Axis(fig[1, 1], xlabel=L"x", ylabel=L"f(x,a)")
+	for i in x
+		lines!(ax, x, i .* x; label=L"%$i x")
+		scatter!(ax, x, i .* x; markersize=13, strokewidth=0.25, 
+			label=L"%$i x")
+	end
+	axislegend(L"f(x)"; merge=true, position=:lt, nbanks=2, labelsize=14)
+	text!(L"f(x,a) = ax", position=(4, 80))
+	set_theme!()
+	fig
+end
+
+# ╔═╡ ee53a9ba-2fa7-445a-ac63-dbdbb78abdc0
+multiple_scatters_and_lines()
+
+# ╔═╡ 74799bbf-27ed-4bf4-9155-56c394b6210f
+md"# 6.7 Colors and Colormaps"
+
+# ╔═╡ 57552c96-bc30-44bd-a133-aa0cee1b420d
+function set_colors_and_cycle()
+    # Epicycloid lines
+    x(r, k, θ) = r * (k .+ 1.0) .* cos.(θ) .- r * cos.((k .+ 1.0) .* θ)
+    y(r, k, θ) = r * (k .+ 1.0) .* sin.(θ) .- r * sin.((k .+ 1.0) .* θ)
+    θ = range(0, 6.2π, 1000)
+
+    axis = (; xlabel=L"x(\theta)", ylabel="y(\theta)",
+           title="Epicycloid", aspect=DataAspect())
+    figure = (; size=(600, 400), font="CMU Serif")
+
+    fig, ax, _ = lines(x(1, 1, θ), y(1, 1, θ); color="firebrick1", 
+                      label=L"1.0", axis=axis, figure=figure)
+    lines!(
+        ax, x(4, 2, θ), y(4, 2, θ); 
+        color=:royalblue1, label=L"2.0"
+    )
+    for k = 2.5:0.5:5.5
+        lines!(ax, x(2k, k, θ), y(2k, k, θ); label=latexstring("$(k)"))
+    end
+
+    Legend(fig[1, 2], ax, latexstring("k, r = 2k"), merge=true)
+    colsize!(fig.layout, 1, Aspect(1, 1.0))
+    fig
+end
+
+# ╔═╡ 4a525459-7b56-4aa4-9c2e-d7786054f94a
+set_colors_and_cycle()
+
+# ╔═╡ 37cc6299-6649-4dd8-b3ba-0c659af3535b
+fig = scatterlines(1:10, 1:10)
+
+# ╔═╡ 49e1f6ef-6911-434a-a51a-74bf91763b16
+fig, ax, plotobj = scatterlines(1:10)
 
 # ╔═╡ 00000000-0000-0000-0000-000000000001
 PLUTO_PROJECT_TOML_CONTENTS = """
 [deps]
 CairoMakie = "13f3f980-e62b-5c42-98c6-ff1f3baf88f0"
+Distributions = "31c24e10-a181-5473-b8eb-7969acd0382f"
+LaTeXStrings = "b964fa9f-0449-5b57-a5c2-d3ea65f4040f"
 Random = "9a3f8284-a2c9-5f02-9a11-845980a1fd5c"
 
 [compat]
 CairoMakie = "~0.15.17"
+Distributions = "~0.25.136"
+LaTeXStrings = "~1.4.1"
 """
 
 # ╔═╡ 00000000-0000-0000-0000-000000000002
@@ -175,7 +355,7 @@ PLUTO_MANIFEST_TOML_CONTENTS = """
 
 julia_version = "1.13.3"
 manifest_format = "2.1"
-project_hash = "33db1ed94dec42b0e090bd6dc598ead912b9566e"
+project_hash = "eb16c664e815d91a0cbd6fb20303dd64731e4b6a"
 
 [[deps.AbstractFFTs]]
 deps = ["LinearAlgebra"]
@@ -2094,6 +2274,7 @@ uuid = "23338594-aafe-5451-b93e-139f81909106"
 
 # ╔═╡ Cell order:
 # ╠═ba320aa8-efe1-11f1-be5c-c5c0529c5807
+# ╠═00d157f2-2fd4-41e5-ad20-36700db89a55
 # ╠═99c76e5e-c0bc-4320-86c3-2df1eb85dcd1
 # ╠═37cc6299-6649-4dd8-b3ba-0c659af3535b
 # ╠═49e1f6ef-6911-434a-a51a-74bf91763b16
@@ -2116,6 +2297,22 @@ uuid = "23338594-aafe-5451-b93e-139f81909106"
 # ╠═f11dddf2-34b2-4d39-b292-015b5eb34df3
 # ╠═a8fa660d-9cc3-4af7-acbb-2f68faf0ccfb
 # ╠═9e89b500-a0de-4155-a19e-4ba221441121
-# ╠═5ff78190-a772-47ad-8896-d1f9d2b2736b
+# ╠═9f6c292d-1a33-4537-b682-bd9b226c1dc0
+# ╠═c2bd916b-d748-4468-a48a-9688676b41ff
+# ╟─5ff78190-a772-47ad-8896-d1f9d2b2736b
+# ╠═bc1627aa-bd89-4259-8fd9-7b0978af7f7f
+# ╠═68467f45-a23e-4d74-a6ea-5a56f66a4a79
+# ╠═7bb070bf-6f85-4459-8bd7-35d4e204b6d8
+# ╟─8e81c096-c7a5-4dd5-8b08-d9afdf6c8e7c
+# ╠═09dd9e17-2ea0-46ae-b15c-85245bc4512e
+# ╠═8baa11cd-ff1c-4d23-aa7d-b9a2f752dc20
+# ╠═e47a4a0c-0894-45f5-92d6-aaab496d2475
+# ╠═d9fa6e24-8c3b-4b7d-97bb-c26b30b27196
+# ╠═06a3cdb7-0608-483f-8c00-f0e1762e4072
+# ╠═21eb332e-caea-4835-917d-221cf735ee1d
+# ╠═ee53a9ba-2fa7-445a-ac63-dbdbb78abdc0
+# ╟─74799bbf-27ed-4bf4-9155-56c394b6210f
+# ╠═57552c96-bc30-44bd-a133-aa0cee1b420d
+# ╠═4a525459-7b56-4aa4-9c2e-d7786054f94a
 # ╟─00000000-0000-0000-0000-000000000001
 # ╟─00000000-0000-0000-0000-000000000002
