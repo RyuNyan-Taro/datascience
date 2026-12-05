@@ -19,12 +19,6 @@ using LaTeXStrings
 # ╔═╡ 99c76e5e-c0bc-4320-86c3-2df1eb85dcd1
 CairoMakie.activate!()
 
-# ╔═╡ 37cc6299-6649-4dd8-b3ba-0c659af3535b
-fig = scatterlines(1:10, 1:10)
-
-# ╔═╡ 49e1f6ef-6911-434a-a51a-74bf91763b16
-fig, ax, plotobj = scatterlines(1:10)
-
 # ╔═╡ 3a2d912f-0b82-4501-a6b8-e5a7e84d2f72
 plotobj.attributes
 
@@ -305,6 +299,12 @@ multiple_scatters_and_lines()
 
 # ╔═╡ 74799bbf-27ed-4bf4-9155-56c394b6210f
 
+
+# ╔═╡ 37cc6299-6649-4dd8-b3ba-0c659af3535b
+fig = scatterlines(1:10, 1:10)
+
+# ╔═╡ 49e1f6ef-6911-434a-a51a-74bf91763b16
+fig, ax, plotobj = scatterlines(1:10)
 
 # ╔═╡ 00000000-0000-0000-0000-000000000001
 PLUTO_PROJECT_TOML_CONTENTS = """
