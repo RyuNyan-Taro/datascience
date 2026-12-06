@@ -446,6 +446,22 @@ end
 # ╔═╡ bb5204af-e51b-4943-bf5d-4d1ed4aaa6dc
 with_theme(scatters_and_lines, new_cycle_theme())
 
+# ╔═╡ a87da326-6517-4e88-ba6d-14711ebe8dd4
+function first_layout()
+	seed!(123)
+	x, y , z = randn(6), randn(6), randn(6)
+	fig = Figure(; size=(600, 400), backgroundcolor=:snow2)
+	ax = Axis(fig[1, 1], backgroundcolor=:white)
+	pltobj = scatter!(ax, x, y; color=z, label="scatters")
+	lines!(ax, x, 1.1y; label="line")
+	Legend(fig[2, 1:2], ax, "labels", orientation=:horizontal)
+	Colorbar(fig[1, 2], pltobj, label="colorbar")
+	fig
+end
+
+# ╔═╡ 0362f11d-d2ac-4a2b-aa6e-7602a61b7e98
+first_layout()
+
 # ╔═╡ 37cc6299-6649-4dd8-b3ba-0c659af3535b
 fig = scatterlines(1:10, 1:10)
 
@@ -2444,5 +2460,7 @@ uuid = "23338594-aafe-5451-b93e-139f81909106"
 # ╠═1a5f4d94-9ea5-4762-8a6c-f39dce9dbd79
 # ╠═d8c079b2-563c-4d42-a75b-8108c3f9c812
 # ╠═bb5204af-e51b-4943-bf5d-4d1ed4aaa6dc
+# ╠═a87da326-6517-4e88-ba6d-14711ebe8dd4
+# ╠═0362f11d-d2ac-4a2b-aa6e-7602a61b7e98
 # ╟─00000000-0000-0000-0000-000000000001
 # ╟─00000000-0000-0000-0000-000000000002
