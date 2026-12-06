@@ -479,7 +479,11 @@ function first_layout_fixed()
 		backgroundcolor=:white)
 	pltobj = scatter!(ax, x, y; color=z, label="scatters")
 	lines!(ax, x, 1.1y; label="line")
-	Legend(fig[2, 1:2], ax, "labels", orientation=:horizontal)
+	Legend(
+		fig[2, 1:2], ax, "labels"
+		; orientation=:horizontal, 
+		tellheight=true, titleposition=:left
+	)
 	Colorbar(fig[1, 2], pltobj, label="colorbar")
 	fig
 end
