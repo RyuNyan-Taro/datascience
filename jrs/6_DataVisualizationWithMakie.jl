@@ -19,6 +19,9 @@ using LaTeXStrings
 # ╔═╡ 7ec89aea-1e35-414f-8d8c-15948825c94d
 using ColorSchemes
 
+# ╔═╡ 2706ad28-ff56-481f-afad-7a9122d436f2
+using Colors
+
 # ╔═╡ 99c76e5e-c0bc-4320-86c3-2df1eb85dcd1
 CairoMakie.activate!()
 
@@ -360,6 +363,68 @@ begin
 	cl_fig
 end
 
+# ╔═╡ 269747c3-dd75-4eb4-8be4-4d7c1f8fea11
+begin
+	cm_figure = (; size=(600, 400), font="CMU Serif")
+	cm_axis = (; xlabel=L"x", ylabel=L"y", aspect=DataAspect())
+	mycmap = ColorScheme([RGB{Float64}(i, 1.5i, 2i) for i in [0.0, 0.25, 0.35, 0.5]])
+	cm_fig, cm_ax, cm_pltobj = heatmap(
+		rand(-1:1, 20, 20);
+		colormap=cgrad(mycmap, 3, categorical=true, rev=true),
+		axis=cm_axis, figure=cm_figure
+	)
+	cm_cbar = Colorbar(cm_fig[1, 2], cm_pltobj, label="Categories")
+	cm_cbar.ticks = ([-0.66, 0, 0.66], ["negative", "neutral", "positive"])
+	colsize!(cm_fig.layout, 1, Aspect(1, 1.0))
+	cm_fig
+end
+
+# ╔═╡ bfcd34b4-c12b-4872-8435-559d4cc94826
+begin
+	tc_figure = (; size=(600, 400), font="CMU Serif")
+	tc_axis = (; xlabel=L"x", ylabel=L"y", aspect=DataAspect())
+	tc_fig, tc_ax, tc_pltobj = heatmap(
+		rand(20, 20);
+		colorrange=(0, 1),
+		colormap=["skyblue", "yellow", "blue"],
+		axis=tc_axis,
+		figure=tc_figure
+	)
+	scatter!(tc_ax, [11], [11]; color=("#C0C0C0", 0.5), markersize=150)
+	scatter!(tc_ax, [15], [11]; color=("black", 0.5), markersize=100)
+	Colorbar(tc_fig[1, 2], tc_pltobj, label="some colors")
+	colsize!(tc_fig.layout, 1, Aspect(1, 1.0))
+	tc_fig
+end
+
+# ╔═╡ 1a5f4d94-9ea5-4762-8a6c-f39dce9dbd79
+function new_cycle_theme()
+    # https://nanx.me/ggsci/reference/pal_locuszoom.html
+    my_colors = ["#D43F3AFF", "#EEA236FF", "#5CB85CFF", "#46B8DAFF",
+        "#357EBDFF", "#9632B8FF", "#B8B8B8FF"]
+    cycle = Cycle([:color, :linestyle, :marker], covary=true) # altogether
+    my_markers = [:circle, :rect, :utriangle, :dtriangle, :diamond,
+        :pentagon, :cross, :xcross]
+    my_linestyle = [:solid, :dash, :dot, :dashdot, :dashdotdot]
+    Theme(
+        fontsize=16, font="CMU Serif",
+        colormap=:linear_bmy_10_95_c78_n256,
+        palette=(color=my_colors, marker=my_markers, linestyle=my_linestyle),
+        Lines=(cycle=cycle,),
+        Scatter=(cycle=cycle,),
+        Axis=(xlabelsize=20,xlabelpadding=-5,
+            xgridstyle=:dash, ygridstyle=:dash,
+            xtickalign=1, ytickalign=1,
+            yticksize=10, xticksize=10,
+            xlabel="x", ylabel="y"),
+        Legend=(framecolor=(:black, 0.5), backgroundcolor=(:white, 0.5)),
+        Colorbar=(ticksize=16, tickalign=1, spinewidth=0.5),
+    )
+end
+
+# ╔═╡ d8c079b2-563c-4d42-a75b-8108c3f9c812
+
+
 # ╔═╡ 37cc6299-6649-4dd8-b3ba-0c659af3535b
 fig = scatterlines(1:10, 1:10)
 
@@ -371,6 +436,7 @@ PLUTO_PROJECT_TOML_CONTENTS = """
 [deps]
 CairoMakie = "13f3f980-e62b-5c42-98c6-ff1f3baf88f0"
 ColorSchemes = "35d6a980-a343-548e-a6ea-1d62b119f2f4"
+Colors = "5ae59095-9a9b-59fe-a467-6f913c188581"
 Distributions = "31c24e10-a181-5473-b8eb-7969acd0382f"
 LaTeXStrings = "b964fa9f-0449-5b57-a5c2-d3ea65f4040f"
 Random = "9a3f8284-a2c9-5f02-9a11-845980a1fd5c"
@@ -378,6 +444,7 @@ Random = "9a3f8284-a2c9-5f02-9a11-845980a1fd5c"
 [compat]
 CairoMakie = "~0.15.17"
 ColorSchemes = "~3.32.0"
+Colors = "~0.13.4"
 Distributions = "~0.25.136"
 LaTeXStrings = "~1.4.1"
 """
@@ -388,7 +455,7 @@ PLUTO_MANIFEST_TOML_CONTENTS = """
 
 julia_version = "1.13.3"
 manifest_format = "2.1"
-project_hash = "06e859988703b7be626f6eaa4b2658d964bf90e3"
+project_hash = "79c06fa6361f48253f5c519042bd07b739f29ff3"
 
 [[deps.AbstractFFTs]]
 deps = ["LinearAlgebra"]
@@ -2350,5 +2417,10 @@ uuid = "23338594-aafe-5451-b93e-139f81909106"
 # ╠═b6161d57-85be-4788-9d5a-a2d6f73c9d3f
 # ╠═7ec89aea-1e35-414f-8d8c-15948825c94d
 # ╠═685cbc72-240d-4dc1-b564-e53ecf4ec515
+# ╠═2706ad28-ff56-481f-afad-7a9122d436f2
+# ╠═269747c3-dd75-4eb4-8be4-4d7c1f8fea11
+# ╠═bfcd34b4-c12b-4872-8435-559d4cc94826
+# ╠═1a5f4d94-9ea5-4762-8a6c-f39dce9dbd79
+# ╠═d8c079b2-563c-4d42-a75b-8108c3f9c812
 # ╟─00000000-0000-0000-0000-000000000001
 # ╟─00000000-0000-0000-0000-000000000002
