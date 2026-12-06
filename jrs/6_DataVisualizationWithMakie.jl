@@ -423,7 +423,28 @@ function new_cycle_theme()
 end
 
 # ╔═╡ d8c079b2-563c-4d42-a75b-8108c3f9c812
+function scatters_and_lines()
+	x = collect(0:10)
+	xh = range(4, 6, 25)
+	yh = range(70, 95, 25)
+	h = randn(25, 25)
+	fig = Figure(size=(600, 400), font="CMU Serif")
+	ax = Axis(fig[1, 1]; xlabel=L"x", ylabel=L"f(x,a)")
 
+	for i in x
+		lines!(ax, x, i .* x; label=latexstring("$(i) x"))
+		scatter!(ax, x, i .* x; markersize=13, strokewidth=0.25, label=latexstring("$(i) x"))
+	end
+	hm = heatmap!(xh, yh, h)
+	axislegend(L"f(x)"; merge=true, position=:lt, nbanks=2, labelsize=14)
+	Colorbar(fig[1, 2], hm, label="new default colormap")
+	limits!(ax, -0.5, 10.5, -5, 105)
+	colgap!(fig.layout, 5)
+	fig
+end
+
+# ╔═╡ bb5204af-e51b-4943-bf5d-4d1ed4aaa6dc
+with_theme(scatters_and_lines, new_cycle_theme())
 
 # ╔═╡ 37cc6299-6649-4dd8-b3ba-0c659af3535b
 fig = scatterlines(1:10, 1:10)
@@ -2422,5 +2443,6 @@ uuid = "23338594-aafe-5451-b93e-139f81909106"
 # ╠═bfcd34b4-c12b-4872-8435-559d4cc94826
 # ╠═1a5f4d94-9ea5-4762-8a6c-f39dce9dbd79
 # ╠═d8c079b2-563c-4d42-a75b-8108c3f9c812
+# ╠═bb5204af-e51b-4943-bf5d-4d1ed4aaa6dc
 # ╟─00000000-0000-0000-0000-000000000001
 # ╟─00000000-0000-0000-0000-000000000002
