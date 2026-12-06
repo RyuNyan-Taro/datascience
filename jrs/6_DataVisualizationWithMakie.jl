@@ -16,6 +16,9 @@ using Random: seed!
 # ╔═╡ 09dd9e17-2ea0-46ae-b15c-85245bc4512e
 using LaTeXStrings
 
+# ╔═╡ 7ec89aea-1e35-414f-8d8c-15948825c94d
+using ColorSchemes
+
 # ╔═╡ 99c76e5e-c0bc-4320-86c3-2df1eb85dcd1
 CairoMakie.activate!()
 
@@ -329,6 +332,34 @@ end
 # ╔═╡ 4a525459-7b56-4aa4-9c2e-d7786054f94a
 set_colors_and_cycle()
 
+# ╔═╡ b6161d57-85be-4788-9d5a-a2d6f73c9d3f
+begin
+	figure = (; size=(600, 400), font="CMU Serif")
+	re_axis = (; xlabel=L"x", ylabel=L"y", aspect=DataAspect())
+	re_fig, re_ax, re_plotobj = heatmap(rand(20, 20); colorrange=(0, 1), 
+							  colormap=Reverse(:viridis), axis=re_axis, figure=figure)
+	Colorbar(re_fig[1, 2], re_plotobj, label = "Reverse sequential colormap")
+	colsize!(re_fig.layout, 1, Aspect(1, 1.0))
+	re_fig
+end
+
+# ╔═╡ 685cbc72-240d-4dc1-b564-e53ecf4ec515
+begin
+	cl_figure = (; size=(600, 400), font="CMU Serif")
+	cl_axis = (; xlabel=L"x", ylabel=L"y", aspect=DataAspect())
+	cl_fig, cl_ax, cl_plotobj = heatmap(
+		randn(20, 20); 
+		colorrange=(-2, 2), 
+		colormap="diverging_rainbow_bgymr_45_85_c67_n256", 
+		highclip=:black, 
+		lowclip=:white,
+		axis=cl_axis, figure=cl_figure
+	)
+	Colorbar(cl_fig[1, 2], cl_plotobj, label = "Diverging colormap")
+	colsize!(cl_fig.layout, 1, Aspect(1, 1.0))
+	cl_fig
+end
+
 # ╔═╡ 37cc6299-6649-4dd8-b3ba-0c659af3535b
 fig = scatterlines(1:10, 1:10)
 
@@ -339,12 +370,14 @@ fig, ax, plotobj = scatterlines(1:10)
 PLUTO_PROJECT_TOML_CONTENTS = """
 [deps]
 CairoMakie = "13f3f980-e62b-5c42-98c6-ff1f3baf88f0"
+ColorSchemes = "35d6a980-a343-548e-a6ea-1d62b119f2f4"
 Distributions = "31c24e10-a181-5473-b8eb-7969acd0382f"
 LaTeXStrings = "b964fa9f-0449-5b57-a5c2-d3ea65f4040f"
 Random = "9a3f8284-a2c9-5f02-9a11-845980a1fd5c"
 
 [compat]
 CairoMakie = "~0.15.17"
+ColorSchemes = "~3.32.0"
 Distributions = "~0.25.136"
 LaTeXStrings = "~1.4.1"
 """
@@ -355,7 +388,7 @@ PLUTO_MANIFEST_TOML_CONTENTS = """
 
 julia_version = "1.13.3"
 manifest_format = "2.1"
-project_hash = "eb16c664e815d91a0cbd6fb20303dd64731e4b6a"
+project_hash = "06e859988703b7be626f6eaa4b2658d964bf90e3"
 
 [[deps.AbstractFFTs]]
 deps = ["LinearAlgebra"]
@@ -2314,5 +2347,8 @@ uuid = "23338594-aafe-5451-b93e-139f81909106"
 # ╟─74799bbf-27ed-4bf4-9155-56c394b6210f
 # ╠═57552c96-bc30-44bd-a133-aa0cee1b420d
 # ╠═4a525459-7b56-4aa4-9c2e-d7786054f94a
+# ╠═b6161d57-85be-4788-9d5a-a2d6f73c9d3f
+# ╠═7ec89aea-1e35-414f-8d8c-15948825c94d
+# ╠═685cbc72-240d-4dc1-b564-e53ecf4ec515
 # ╟─00000000-0000-0000-0000-000000000001
 # ╟─00000000-0000-0000-0000-000000000002
