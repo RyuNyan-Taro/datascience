@@ -485,6 +485,14 @@ function first_layout_fixed()
 		tellheight=true, titleposition=:left
 	)
 	Colorbar(fig[1, 2], pltobj, label="colorbar")
+	Box(fig[1, 1, Right()], color=(:snow4, 0.35))
+	Label(
+		fig[1, 1, Right()], "protrusion", 
+		fontsize=18, rotation=pi / 2, padding=(3, 3, 3, 3)
+	)
+	Label(fig[1, 1, TopLeft()], "(a)", fontsize=18, padding=(0, 3, 8, 0))
+	colgap!(fig.layout, 5)
+	rowgap!(fig.layout, 5)
 	fig
 end
 
