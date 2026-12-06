@@ -462,6 +462,31 @@ end
 # ╔═╡ 0362f11d-d2ac-4a2b-aa6e-7602a61b7e98
 first_layout()
 
+# ╔═╡ d8c74ce8-414f-40bc-9bf5-788f1af65eba
+function first_layout_fixed()
+	seed!(123)
+	x, y , z = randn(6), randn(6), randn(6)
+	fig = Figure(
+		; figure_padding=(0, 3, 5, 2), 
+		size=(600, 400), 
+		backgroundcolor=:snow2, 
+		font="CMU Serif"
+	)
+	ax = Axis(
+		fig[1, 1], 
+		; xlabel=L"x", ylabel=L"y",
+		title="Layout example", 
+		backgroundcolor=:white)
+	pltobj = scatter!(ax, x, y; color=z, label="scatters")
+	lines!(ax, x, 1.1y; label="line")
+	Legend(fig[2, 1:2], ax, "labels", orientation=:horizontal)
+	Colorbar(fig[1, 2], pltobj, label="colorbar")
+	fig
+end
+
+# ╔═╡ a962a7b4-2b92-441f-af19-eebd1e1b52da
+first_layout_fixed()
+
 # ╔═╡ 37cc6299-6649-4dd8-b3ba-0c659af3535b
 fig = scatterlines(1:10, 1:10)
 
@@ -2462,5 +2487,7 @@ uuid = "23338594-aafe-5451-b93e-139f81909106"
 # ╠═bb5204af-e51b-4943-bf5d-4d1ed4aaa6dc
 # ╠═a87da326-6517-4e88-ba6d-14711ebe8dd4
 # ╠═0362f11d-d2ac-4a2b-aa6e-7602a61b7e98
+# ╠═d8c74ce8-414f-40bc-9bf5-788f1af65eba
+# ╠═a962a7b4-2b92-441f-af19-eebd1e1b52da
 # ╟─00000000-0000-0000-0000-000000000001
 # ╟─00000000-0000-0000-0000-000000000002
