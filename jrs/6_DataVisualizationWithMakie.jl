@@ -499,6 +499,61 @@ end
 # ╔═╡ a962a7b4-2b92-441f-af19-eebd1e1b52da
 first_layout_fixed()
 
+# ╔═╡ 6ce8f816-0654-4d26-a7ae-f9cbd68a5c73
+function complex_layout_double_axis()
+	seed!(123)
+	x = range(0, 1, 10)
+	y = range(0, 1, 10)
+	z = rand(10, 10)
+	
+	fig = Figure(; size=(700, 400), font="CMU Serif", backgroundcolor=:snow2)
+	ax1 = Axis(fig; xlabel=L"x", ylabel=L"y")
+	ax2 = Axis(fig; xlabel=L"x")
+
+	heatmap!(ax1, x, y, z; colorrange=(0, 1))
+	series!(ax2, abs.(z[1:4, :]);
+	   labels=["lab $i" for i = 1:4], color=:Set1_4)
+	hm = scatter!(10x, y; color=z[1, :], label="dots", colorrange=(0, 1))
+	hideydecorations!(ax2, ticks=false, grid=false)
+	linkyaxes!(ax1, ax2)
+	fig[1, 1] = ax1
+	fig[1, 2] = ax2
+	Label(fig[1, 1, TopLeft()], "(a)", fontsize=18, padding=(0, 6, 8, 0))
+	Label(fig[1, 2, TopLeft()], "(b)", fontsize=18, padding=(0, 6, 8, 0))
+	Colorbar(fig[2, 1:2], hm, label="colorbar", vertical=false, flipaxis=false)
+
+	Legend(fig[1, 3], ax2, "Legend")
+	colgap!(fig.layout, 5)
+	rowgap!(fig.layout, 5)
+	
+	fig
+end
+
+# ╔═╡ 6d65b9a9-a15b-4dfa-8f0c-fb5771f1c144
+complex_layout_double_axis()
+
+# ╔═╡ 80a39bb8-1471-40bd-b5ac-e31e1b67b36b
+function squares_layout()
+	seed!(123)
+	letters = reshape(collect('a': 'd'), (2, 2))
+	fig = Figure(size=(600, 400), fontsize=14, font="CMU Serif", backgroundcolor=:snow2)
+
+	axs = [Axis(fig[i, j], aspect=DataAspect()) for i = 1:2, j = 1:2]
+	hms = [heatmap!(axs[i, j], randn(10, 10), colorrange=(-2, 2)) 
+		   for i = 1:2, j = 1:2]
+	Colorbar(fig[1:2, 3], hms[1], label="colorbar")
+	[
+		Label(fig[i, j, TopLeft()], "$(letters[i, j])", fontsize=16, padding=(-2, 0, -20, 0)) for i = 1:2, j = 1:2
+	]
+	colgap!(fig.layout, 5)
+	rowgap!(fig.layout, 5)
+	
+	fig
+end
+
+# ╔═╡ 98a6df5c-38a8-4b8a-ab8d-38bc881c89c1
+squares_layout()
+
 # ╔═╡ 37cc6299-6649-4dd8-b3ba-0c659af3535b
 fig = scatterlines(1:10, 1:10)
 
@@ -2501,5 +2556,9 @@ uuid = "23338594-aafe-5451-b93e-139f81909106"
 # ╠═0362f11d-d2ac-4a2b-aa6e-7602a61b7e98
 # ╠═d8c74ce8-414f-40bc-9bf5-788f1af65eba
 # ╠═a962a7b4-2b92-441f-af19-eebd1e1b52da
+# ╠═6ce8f816-0654-4d26-a7ae-f9cbd68a5c73
+# ╠═6d65b9a9-a15b-4dfa-8f0c-fb5771f1c144
+# ╠═80a39bb8-1471-40bd-b5ac-e31e1b67b36b
+# ╠═98a6df5c-38a8-4b8a-ab8d-38bc881c89c1
 # ╟─00000000-0000-0000-0000-000000000001
 # ╟─00000000-0000-0000-0000-000000000002
