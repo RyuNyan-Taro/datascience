@@ -22,6 +22,9 @@ using ColorSchemes
 # ╔═╡ 2706ad28-ff56-481f-afad-7a9122d436f2
 using Colors
 
+# ╔═╡ 400ddea0-d1fd-4973-9005-045f12a11611
+using Dates
+
 # ╔═╡ 99c76e5e-c0bc-4320-86c3-2df1eb85dcd1
 CairoMakie.activate!()
 
@@ -554,6 +557,15 @@ end
 # ╔═╡ 98a6df5c-38a8-4b8a-ab8d-38bc881c89c1
 squares_layout()
 
+# ╔═╡ 47753f8f-92bb-4eb5-8ff1-0021317366b2
+function mixed_mode_layout()
+	seed!(123)
+	longlabels = []
+end
+
+# ╔═╡ b90ee552-abea-4f91-a3e1-d2b00d7ac812
+mixed_mode_layout()
+
 # ╔═╡ 37cc6299-6649-4dd8-b3ba-0c659af3535b
 fig = scatterlines(1:10, 1:10)
 
@@ -566,6 +578,7 @@ PLUTO_PROJECT_TOML_CONTENTS = """
 CairoMakie = "13f3f980-e62b-5c42-98c6-ff1f3baf88f0"
 ColorSchemes = "35d6a980-a343-548e-a6ea-1d62b119f2f4"
 Colors = "5ae59095-9a9b-59fe-a467-6f913c188581"
+Dates = "ade2ca70-3891-5945-98fb-dc099432e06a"
 Distributions = "31c24e10-a181-5473-b8eb-7969acd0382f"
 LaTeXStrings = "b964fa9f-0449-5b57-a5c2-d3ea65f4040f"
 Random = "9a3f8284-a2c9-5f02-9a11-845980a1fd5c"
@@ -584,7 +597,7 @@ PLUTO_MANIFEST_TOML_CONTENTS = """
 
 julia_version = "1.13.3"
 manifest_format = "2.1"
-project_hash = "79c06fa6361f48253f5c519042bd07b739f29ff3"
+project_hash = "919b894e8f45a73732eb8bba9a6d7a1bbfd06376"
 
 [[deps.AbstractFFTs]]
 deps = ["LinearAlgebra"]
@@ -2560,5 +2573,8 @@ uuid = "23338594-aafe-5451-b93e-139f81909106"
 # ╠═6d65b9a9-a15b-4dfa-8f0c-fb5771f1c144
 # ╠═80a39bb8-1471-40bd-b5ac-e31e1b67b36b
 # ╠═98a6df5c-38a8-4b8a-ab8d-38bc881c89c1
+# ╠═400ddea0-d1fd-4973-9005-045f12a11611
+# ╠═47753f8f-92bb-4eb5-8ff1-0021317366b2
+# ╠═b90ee552-abea-4f91-a3e1-d2b00d7ac812
 # ╟─00000000-0000-0000-0000-000000000001
 # ╟─00000000-0000-0000-0000-000000000002
