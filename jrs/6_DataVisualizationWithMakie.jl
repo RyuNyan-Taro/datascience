@@ -560,11 +560,55 @@ squares_layout()
 # ╔═╡ 47753f8f-92bb-4eb5-8ff1-0021317366b2
 function mixed_mode_layout()
 	seed!(123)
-	longlabels = []
+	longlabels = ["$(today() - Day(1))", "$(today())", "$(today() + Day(1))"]
+	fig = Figure(
+		size=(600, 400), fontsize=12, 
+		backgroundcolor=:snow2, font="CMU Serif"
+	)
+	ax1 = Axis(fig[1, 1], xlabel="x", alignmode=Mixed(bottom=0))
+	ax2 = Axis(fig[1, 2], xticklabelrotation=pi/2, alignmode=Mixed(bottom=0), xticks=([1, 5, 10], longlabels))
+	ax3 = Axis(fig[2, 1:2])
+	ax4 = Axis(fig[3, 1:2])
+	axs = [ax1, ax2, ax3, ax4]
+	[lines!(ax, 1:10, rand(10)) for ax in axs]
+	hidexdecorations!(ax3; ticks=false, grid=false)
+	Box(fig[2:3, 1:2, Right()], color=(:snow4, 0.35))
+	Label(fig[2:3, 1:2, Right()], "protrusion", rotation=pi/2, fontsize=14, padding=(3, 3, 3, 3))
+	colsize!(fig.layout, 1, Auto(2))
+	rowsize!(fig.layout, 2, Auto(0.5))
+	rowsize!(fig.layout, 3, Auto(0.5))
+	rowgap!(fig.layout, 1, 15)
+	rowgap!(fig.layout, 2, 0)
+	colgap!(fig.layout, 5)
+	fig
 end
 
 # ╔═╡ b90ee552-abea-4f91-a3e1-d2b00d7ac812
 mixed_mode_layout()
+
+# ╔═╡ 5fa8470b-00ee-4577-b6ec-8800fd265a14
+function nested_sub_plot!(f)
+	backgroundcolor = rand(resample_cmap(:Pastel1_6, 6, alpha=0.25))
+	ax1 = Axis(f[1, 1]; backgroundcolor)
+	ax2 = Axis(f[1, 2]; backgroundcolor)
+	ax3 = Axis(f[2, 1:2]; backgroundcolor)
+	ax4 = Axis(f[1:2, 3]; backgroundcolor)
+
+	return (ax1, ax2, ax3, ax4)
+end
+
+# ╔═╡ 08a86ca8-100c-4a0e-b630-3132aaa80031
+function main_figure()
+	fig = Figure()
+	Axis(fig[1, 1])
+	nested_sub_plot!(fig[1, 2])
+	nested_sub_plot!(fig[1, 3])
+	nested_sub_plot!(fig[2, 1:3])
+	fig
+end
+
+# ╔═╡ 6891c384-4caa-4fce-a930-2a51339d595d
+main_figure()
 
 # ╔═╡ 37cc6299-6649-4dd8-b3ba-0c659af3535b
 fig = scatterlines(1:10, 1:10)
@@ -2576,5 +2620,8 @@ uuid = "23338594-aafe-5451-b93e-139f81909106"
 # ╠═400ddea0-d1fd-4973-9005-045f12a11611
 # ╠═47753f8f-92bb-4eb5-8ff1-0021317366b2
 # ╠═b90ee552-abea-4f91-a3e1-d2b00d7ac812
+# ╠═5fa8470b-00ee-4577-b6ec-8800fd265a14
+# ╠═08a86ca8-100c-4a0e-b630-3132aaa80031
+# ╠═6891c384-4caa-4fce-a930-2a51339d595d
 # ╟─00000000-0000-0000-0000-000000000001
 # ╟─00000000-0000-0000-0000-000000000002
