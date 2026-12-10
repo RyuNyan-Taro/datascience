@@ -610,6 +610,75 @@ end
 # ╔═╡ 6891c384-4caa-4fce-a930-2a51339d595d
 main_figure()
 
+# ╔═╡ 8dd5ef96-bb4e-4afd-9fac-8c9cc004dd87
+function add_box_inset(fig; backgroundcolor=:snow2, left=100, right=250, bottom=200, top=300)
+	inset_box = Axis(
+		fig, bbox=BBox(left, right, bottom, top), 
+		xticklabelsize=12, yticklabelsize=12, backgroundcolor=backgroundcolor
+	)
+	translate!(inset_box.scene, 0, 0, 10)
+	return inset_box
+end
+
+# ╔═╡ e8705e8c-2fa5-4d67-82b4-6fe103ff2d0d
+function figure_box_inset()
+	fig = Figure(size=(600, 400))
+	ax = Axis(fig[1, 1], backgroundcolor=:white)
+	inset_ax1 = add_box_inset(
+		fig; backgroundcolor=:snow2, 
+		left=100, right=250, bottom=200, top=300
+	)
+	inset_ax2 = add_box_inset(
+		fig; backgroundcolor=(:white, 0.85), 
+		left=500, right=580, bottom=100, top=200
+	)
+	lines!(ax, 1:10)
+	lines!(inset_ax1, 1:10)
+	scatter!(inset_ax2, 1:10, color=:black)
+
+	fig
+end
+
+# ╔═╡ b676978b-5747-4621-8ceb-c3b3ccc2e30c
+figure_box_inset()
+
+# ╔═╡ 14631417-345c-4740-ae6d-ad3aeb47424f
+function add_axis_inset(pos=fig[1, 1]; backgroundcolor=:snow2,
+    halign, valign, width=Relative(0.5),height=Relative(0.35),
+    alignmode=Mixed(left=5, right=5))
+    inset_box = Axis(pos; width, height, halign, valign, alignmode,
+        xticklabelsize=12, yticklabelsize=12, backgroundcolor=backgroundcolor)
+    # bring content upfront
+    translate!(inset_box.scene, 0, 0, 10)
+    return inset_box
+end
+
+# ╔═╡ 04456da9-3bfd-4661-9c95-2f6afeedef57
+function figure_axis_inset()
+	fig = Figure(size=(1000, 400))
+	ax = Axis(fig[1, 1], backgroundcolor=:white)
+	inset_ax1 = add_axis_inset(
+		fig[1, 1]; backgroundcolor=:snow2, 
+		halign=:left, valign=:center, 
+		width=Relative(0.3), height=Relative(0.35), 
+		alignmode=Mixed(left=5, right=5, bottom=15)
+	)
+	inset_ax2 = add_axis_inset(
+		fig[1, 1]; backgroundcolor=(:white, 0.85), 
+		halign=:right, valign=:center, 
+		width=Relative(0.25), height=Relative(0.3)
+	)
+	lines!(ax, 1:10)
+	lines!(inset_ax1, 1:10)
+	scatter!(inset_ax2, 1:10, color=:black)
+	
+
+	fig
+end
+
+# ╔═╡ 6ae2a408-41f8-417f-a510-3f5b66cf932e
+figure_axis_inset()
+
 # ╔═╡ 37cc6299-6649-4dd8-b3ba-0c659af3535b
 fig = scatterlines(1:10, 1:10)
 
@@ -2623,5 +2692,11 @@ uuid = "23338594-aafe-5451-b93e-139f81909106"
 # ╠═5fa8470b-00ee-4577-b6ec-8800fd265a14
 # ╠═08a86ca8-100c-4a0e-b630-3132aaa80031
 # ╠═6891c384-4caa-4fce-a930-2a51339d595d
+# ╠═8dd5ef96-bb4e-4afd-9fac-8c9cc004dd87
+# ╠═e8705e8c-2fa5-4d67-82b4-6fe103ff2d0d
+# ╠═b676978b-5747-4621-8ceb-c3b3ccc2e30c
+# ╠═14631417-345c-4740-ae6d-ad3aeb47424f
+# ╠═04456da9-3bfd-4661-9c95-2f6afeedef57
+# ╠═6ae2a408-41f8-417f-a510-3f5b66cf932e
 # ╟─00000000-0000-0000-0000-000000000001
 # ╟─00000000-0000-0000-0000-000000000002
