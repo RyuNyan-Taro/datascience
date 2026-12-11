@@ -775,6 +775,21 @@ end
 # ╔═╡ 1b74ba4c-ed4d-4872-b36a-9a073d0f829c
 heatmap_contour_and_contourf()
 
+# ╔═╡ 929b8e01-4f2d-4dbd-93a6-a60a58d9c9ed
+function heatmap_contour_and_contourf_in_a_3d_plane()
+	x, y, z = peaks()
+	fig = Figure(size=(1200, 400))
+	axs = [Axis3(fig[1, i]) for i = 1:3]
+	hm = heatmap!(axs[1], x, y, z)
+	contour!(axs[2], x, y, z; levels=20)
+	contourf!(axs[3], x, y, z)
+	Colorbar(fig[1, 4], hm, height=Relative(0.5))
+	fig
+end
+
+# ╔═╡ 82f7b207-472d-4430-ba61-cc7b3928b7fb
+heatmap_contour_and_contourf_in_a_3d_plane()
+
 # ╔═╡ 37cc6299-6649-4dd8-b3ba-0c659af3535b
 fig = scatterlines(1:10, 1:10)
 
@@ -2926,5 +2941,7 @@ uuid = "23338594-aafe-5451-b93e-139f81909106"
 # ╠═a0f9ed8a-54ab-41af-b2aa-ac474fb84468
 # ╠═13498a94-8797-4f28-81fd-d612a2f2f5a4
 # ╠═1b74ba4c-ed4d-4872-b36a-9a073d0f829c
+# ╠═929b8e01-4f2d-4dbd-93a6-a60a58d9c9ed
+# ╠═82f7b207-472d-4430-ba61-cc7b3928b7fb
 # ╟─00000000-0000-0000-0000-000000000001
 # ╟─00000000-0000-0000-0000-000000000002
