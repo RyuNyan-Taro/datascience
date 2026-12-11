@@ -731,6 +731,38 @@ end
 # ╔═╡ 0a27ad6f-9588-49ca-b537-d4791b8f02f3
 lines_in_3D()
 
+# ╔═╡ 698ab552-6ddf-41a1-919e-79be91eaea4b
+function peaks(; n=49)
+	x = range(-3, 3, n)
+	y = range(-3, 3, n)
+	a = 3 * (1 .- x') .^ 2 .* exp.(-(x' .^ 2) .- (y .+ 1) .^ 2)
+	b = 10 * (x' / 5 .- x' .^ 3 .- y .^ 5) .* exp.(-x' .^ 2 .- y .^ 2)
+	c = 1 / 3 * exp.(-(x' .+ 1) .^ 2 .- y .^ 2)
+	return (x, y, a .- b .- c)
+end
+
+# ╔═╡ 60877f57-cb82-45f3-8703-718ccfc6d6e3
+function plot_peaks_function()
+	x, y, z = peaks()
+	x2, y2, z2 = peaks(; n=15)
+	x3, y3, z3 = peaks(; n=10)
+	fig = Figure(size=(1200, 400))
+	axs = [Axis3(fig[1, i]; aspect=(1, 1, 1)) for i =1:6]
+	hm = surface!(axs[1], x, y, z)
+	wireframe!(axs[2], x2, y2, z2)
+	wireframe!(axs[3], x3, y3, z3)
+	surface!(axs[4], x3, y3, z3)
+	contour3d!(axs[5], x, y, z; levels=20)
+	Colorbar(fig[1, 6], hm, height=Relative(0.5))
+	fig
+end
+
+# ╔═╡ a0f9ed8a-54ab-41af-b2aa-ac474fb84468
+plot_peaks_function()
+
+# ╔═╡ 13498a94-8797-4f28-81fd-d612a2f2f5a4
+
+
 # ╔═╡ 37cc6299-6649-4dd8-b3ba-0c659af3535b
 fig = scatterlines(1:10, 1:10)
 
@@ -2877,5 +2909,9 @@ uuid = "23338594-aafe-5451-b93e-139f81909106"
 # ╠═0734ec0c-67a3-4d6f-be4f-f58158b8652a
 # ╠═2d1ec7a8-a2d4-48de-950e-573b56adc283
 # ╠═0a27ad6f-9588-49ca-b537-d4791b8f02f3
+# ╠═698ab552-6ddf-41a1-919e-79be91eaea4b
+# ╠═60877f57-cb82-45f3-8703-718ccfc6d6e3
+# ╠═a0f9ed8a-54ab-41af-b2aa-ac474fb84468
+# ╠═13498a94-8797-4f28-81fd-d612a2f2f5a4
 # ╟─00000000-0000-0000-0000-000000000001
 # ╟─00000000-0000-0000-0000-000000000002
