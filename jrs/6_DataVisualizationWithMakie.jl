@@ -28,6 +28,9 @@ using Dates
 # ╔═╡ fbeac071-4ad4-44f9-84e7-3d0947869d89
 using GLMakie
 
+# ╔═╡ b42f54f8-1d23-409a-9eb6-0454e67a9c83
+using TestImages
+
 # ╔═╡ 99c76e5e-c0bc-4320-86c3-2df1eb85dcd1
 CairoMakie.activate!()
 
@@ -790,6 +793,51 @@ end
 # ╔═╡ 82f7b207-472d-4430-ba61-cc7b3928b7fb
 heatmap_contour_and_contourf_in_a_3d_plane()
 
+# ╔═╡ 9414a026-10a9-4828-9b83-6cb031c9cff1
+function mixing_surface_contour3d_contour_and_contourf()
+	img = testimage("coffee.png")
+	x, y, z = peaks()
+	cmap = :Spectral_11
+	fig = Figure(size=(1200, 800), fontsize=26)
+	ax1 = Axis3(fig[1, 1]; 
+				aspect=(1, 1, 1), 
+				elevation=pi/6, 
+				perspectiveness=0.5, 
+				xzpanelcolor=(:black, 0.75), yzpanelcolor=:black,
+				zgridcolor=:grey70, ygridcolor=:grey70, xgridcolor=:grey70
+			   )
+	ax2 = Axis3(
+		fig[1, 3]; 
+		aspect=(1, 1, 1), 
+		elevation=pi/6, 
+		perspectiveness=0.5
+	)
+	xmin, ymin, zmin = minimum(ax1.finallimits[])
+	xmax, ymax, zmax = maximum(ax1.finallimits[])
+	hm = surface!(ax1, x, y, z; colormap=(cmap, 0.95), shading=true)
+	contour3d!(ax1, x, y, z .+0.02; colormap=cmap, levels=20, linewidth=2)
+	contour!(ax1, x, y, z; colormap=cmap, levels=20, transformation=(:xy, zmax))
+	contourf!(ax1, x, y, z; colormap=cmap, transformation=(:xy, zmin))
+	Colorbar(fig[1, 2], hm, width=15, ticksize=15, tickalign=1, height=Relative(0.35))
+
+	heatmap!(ax2, x, y, z; colormap=:viridis, 
+			transformation=(:yz, 3.5))
+	contourf!(ax2, x, y, z; colormap=:CMRmap,
+        transformation=(:xy, -3.5))
+    contourf!(ax2, x, y, z; colormap=:bone_1,
+        transformation=(:xz, 3.5))
+    image!(ax2, -3 .. 3, -3 .. 2, rotr90(img);
+        transformation=(:xy, 3.8))
+	xlims!(ax2, -3.8, 3.8)
+    ylims!(ax2, -3.8, 3.8)
+    zlims!(ax2, -3.8, 3.8)
+	
+	fig
+end
+
+# ╔═╡ 4b984547-b6cd-4f4c-8488-8d5fcf90b615
+mixing_surface_contour3d_contour_and_contourf()
+
 # ╔═╡ 37cc6299-6649-4dd8-b3ba-0c659af3535b
 fig = scatterlines(1:10, 1:10)
 
@@ -807,6 +855,7 @@ Distributions = "31c24e10-a181-5473-b8eb-7969acd0382f"
 GLMakie = "e9467ef8-e4e7-5192-8a1a-b1aee30e663a"
 LaTeXStrings = "b964fa9f-0449-5b57-a5c2-d3ea65f4040f"
 Random = "9a3f8284-a2c9-5f02-9a11-845980a1fd5c"
+TestImages = "5e47fb64-e119-507b-a336-dd2b206d9990"
 
 [compat]
 CairoMakie = "~0.15.17"
@@ -815,6 +864,7 @@ Colors = "~0.13.4"
 Distributions = "~0.25.136"
 GLMakie = "~0.13.17"
 LaTeXStrings = "~1.4.1"
+TestImages = "~1.9.0"
 """
 
 # ╔═╡ 00000000-0000-0000-0000-000000000002
@@ -823,7 +873,7 @@ PLUTO_MANIFEST_TOML_CONTENTS = """
 
 julia_version = "1.13.3"
 manifest_format = "2.1"
-project_hash = "88fc21192022d8b4ece6f28bf0590333be6245a0"
+project_hash = "d10b96311cfca0f2b7d0e3138f721c7406ec2fca"
 
 [[deps.AbstractFFTs]]
 deps = ["LinearAlgebra"]
@@ -1180,6 +1230,18 @@ registries = "General"
 uuid = "927a84f5-c5f4-47a5-9785-b46e178433df"
 version = "1.7.0"
 
+[[deps.Distances]]
+deps = ["LinearAlgebra", "Statistics", "StatsAPI"]
+git-tree-sha1 = "c7e3a542b999843086e2f29dac96a618c105be1d"
+registries = "General"
+uuid = "b4f34e82-e78d-54a5-968a-f98e89d6e8f7"
+version = "0.10.12"
+weakdeps = ["ChainRulesCore", "SparseArrays"]
+
+    [deps.Distances.extensions]
+    DistancesChainRulesCoreExt = "ChainRulesCore"
+    DistancesSparseArraysExt = "SparseArrays"
+
 [[deps.Distributed]]
 deps = ["Random", "Serialization", "Sockets"]
 uuid = "8ba89e20-285c-5b6f-9357-94700520ee1b"
@@ -1262,6 +1324,13 @@ git-tree-sha1 = "f4d904e7ff5aadd8e7fe9ab8544a0a295dfa8904"
 registries = "General"
 uuid = "b86e33f2-c0db-4aa1-a6e0-ab43e668529e"
 version = "0.3.3"
+
+[[deps.FFTW_jll]]
+deps = ["Artifacts", "JLLWrappers", "Libdl"]
+git-tree-sha1 = "6866aec60ef98e3164cd8d6855225684207e9dff"
+registries = "General"
+uuid = "f5851436-0d7a-5f13-b9de-f02708fd171a"
+version = "3.3.12+0"
 
 [[deps.FastInterpolations]]
 deps = ["AdaptiveArrayPools", "HelpPlots", "LinearAlgebra", "Preferences", "Printf"]
@@ -1451,6 +1520,13 @@ registries = "General"
 uuid = "b0724c58-0f36-5564-988d-3bb0596ebc4a"
 version = "0.22.4+0"
 
+[[deps.Ghostscript_jll]]
+deps = ["Artifacts", "JLLWrappers", "JpegTurbo_jll", "Libdl", "Zlib_jll"]
+git-tree-sha1 = "38044a04637976140074d0b0621c1edf0eb531fd"
+registries = "General"
+uuid = "61579ee1-b43e-5ca0-a5da-69d92c66a64b"
+version = "9.55.1+0"
+
 [[deps.Giflib_jll]]
 deps = ["Artifacts", "JLLWrappers", "Libdl"]
 git-tree-sha1 = "a3efbbc027441271444dcd0c0a46f2d119dc4329"
@@ -1539,6 +1615,20 @@ git-tree-sha1 = "f0f005f997dfb8c5fe23920d99458a9619873893"
 registries = "General"
 uuid = "82e4d734-157c-48bb-816b-45c225c6df19"
 version = "0.6.10"
+
+[[deps.ImageMagick]]
+deps = ["FileIO", "ImageCore", "ImageMagick_jll", "InteractiveUtils"]
+git-tree-sha1 = "8e64ab2f0da7b928c8ae889c514a52741debc1c2"
+registries = "General"
+uuid = "6218d12a-5da1-5696-b52f-db25d2ecc6d1"
+version = "1.4.2"
+
+[[deps.ImageMagick_jll]]
+deps = ["Artifacts", "Bzip2_jll", "FFTW_jll", "Ghostscript_jll", "JLLWrappers", "JpegTurbo_jll", "Libdl", "Libtiff_jll", "OpenJpeg_jll", "Zlib_jll", "Zstd_jll", "libpng_jll", "libwebp_jll", "libzip_jll"]
+git-tree-sha1 = "1ca6163a822e1f5d5e1d37e546d88fe9c31af45c"
+registries = "General"
+uuid = "c73af94c-d91f-53ed-93a7-00f77d67a9d7"
+version = "7.1.2038+0"
 
 [[deps.ImageMetadata]]
 deps = ["AxisArrays", "ImageAxes", "ImageBase", "ImageCore"]
@@ -1842,6 +1932,13 @@ deps = ["Libdl", "OpenBLAS_jll", "libblastrampoline_jll"]
 uuid = "37e2e46d-f89d-539d-b4ee-838fcccc9c8e"
 version = "1.13.0"
 
+[[deps.LittleCMS_jll]]
+deps = ["Artifacts", "JLLWrappers", "JpegTurbo_jll", "Libdl", "Libtiff_jll"]
+git-tree-sha1 = "38928f7999753af13d4e13966ae15958ff3a917a"
+registries = "General"
+uuid = "d3a379c0-f9a3-5b72-a4c0-6bf4d2e8af0f"
+version = "2.19.1+0"
+
 [[deps.LogExpFunctions]]
 deps = ["DocStringExtensions", "IrrationalConstants", "LinearAlgebra"]
 git-tree-sha1 = "52847246e86dd3dd88c39716748c57fd2bc43dce"
@@ -2016,6 +2113,13 @@ git-tree-sha1 = "1b1f3cabb1130670812b848f4623d69d578ea805"
 registries = "General"
 uuid = "95196869-6d61-5868-8eee-c38c33804e0c"
 version = "0.32.0+0"
+
+[[deps.OpenJpeg_jll]]
+deps = ["Artifacts", "JLLWrappers", "Libdl", "Libtiff_jll", "LittleCMS_jll", "libpng_jll"]
+git-tree-sha1 = "215a6666fee6d6b3a6e75f2cc22cb767e2dd393a"
+registries = "General"
+uuid = "643b3616-a352-519d-856d-80112ee9badc"
+version = "2.5.5+0"
 
 [[deps.OpenLibm_jll]]
 deps = ["Artifacts", "CompilerSupportLibraries_jll", "Libdl"]
@@ -2435,6 +2539,13 @@ weakdeps = ["ChainRulesCore", "InverseFunctions"]
     ChainRulesCoreExt = "ChainRulesCore"
     InverseFunctionsExt = "InverseFunctions"
 
+[[deps.StringDistances]]
+deps = ["Distances", "StatsAPI"]
+git-tree-sha1 = "5b2ca70b099f91e54d98064d5caf5cc9b541ad06"
+registries = "General"
+uuid = "88034a9c-02f8-509d-84a9-84ec65e18404"
+version = "0.11.3"
+
 [[deps.StructArrays]]
 deps = ["ConstructionBase", "DataAPI", "Tables"]
 git-tree-sha1 = "4daaddbe37aa80b4551bf7c56adf53e7cfcdf35a"
@@ -2524,6 +2635,13 @@ git-tree-sha1 = "1feb45f88d133a655e001435632f019a9a1bcdb6"
 registries = "General"
 uuid = "62fd8b95-f654-4bbd-a8a5-9c27f68ccd50"
 version = "0.1.1"
+
+[[deps.TestImages]]
+deps = ["AxisArrays", "ColorTypes", "FileIO", "ImageIO", "ImageMagick", "OffsetArrays", "Pkg", "StringDistances"]
+git-tree-sha1 = "fc32a2c7972e2829f34cf7ef10bbcb11c9b0a54c"
+registries = "General"
+uuid = "5e47fb64-e119-507b-a336-dd2b206d9990"
+version = "1.9.0"
 
 [[deps.TiffImages]]
 deps = ["CodecZstd", "ColorTypes", "DataStructures", "DocStringExtensions", "FileIO", "FixedPointNumbers", "IndirectArrays", "Inflate", "Mmap", "OffsetArrays", "PkgVersion", "PrecompileTools", "ProgressMeter", "SIMD", "UUIDs"]
@@ -2823,6 +2941,13 @@ registries = "General"
 uuid = "c5f90fcd-3b7e-5836-afba-fc50a0988cb2"
 version = "1.6.1+0"
 
+[[deps.libzip_jll]]
+deps = ["Artifacts", "Bzip2_jll", "JLLWrappers", "Libdl", "OpenSSL_jll", "XZ_jll", "Zlib_jll", "Zstd_jll"]
+git-tree-sha1 = "c4b294e893e8ebbb8788b68b1d56737c0f01557b"
+registries = "General"
+uuid = "337d8026-41b4-5cde-a456-74a10e5b31d1"
+version = "1.12.1+0"
+
 [[deps.nghttp2_jll]]
 deps = ["Artifacts", "CompilerSupportLibraries_jll", "Libdl"]
 uuid = "8e850ede-7688-5339-a07c-302acd2aaf8d"
@@ -2943,5 +3068,8 @@ uuid = "23338594-aafe-5451-b93e-139f81909106"
 # ╠═1b74ba4c-ed4d-4872-b36a-9a073d0f829c
 # ╠═929b8e01-4f2d-4dbd-93a6-a60a58d9c9ed
 # ╠═82f7b207-472d-4430-ba61-cc7b3928b7fb
+# ╠═b42f54f8-1d23-409a-9eb6-0454e67a9c83
+# ╠═9414a026-10a9-4828-9b83-6cb031c9cff1
+# ╠═4b984547-b6cd-4f4c-8488-8d5fcf90b615
 # ╟─00000000-0000-0000-0000-000000000001
 # ╟─00000000-0000-0000-0000-000000000002
