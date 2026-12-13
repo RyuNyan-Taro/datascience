@@ -855,7 +855,7 @@ function arrows_and_streamplot_in_3d()
 	axs = [Axis3(fig[1, i]; aspect=(1, 1, 1), perspectiveness=0.5) for i=1:2]
 	arrows3d!(axs[1], ps, ns, color=lengths, tiplength=0.25)
 	streamplot!(axs[2], flowField, -4 .. 4, -4 .. 4, -4 .. 4, 
-			   colormap=:plasma, gridsize=(7, 7), arrow_size=0.2, linewidth=0.5)
+			   colormap=:plasma, gridsize=(7, 7), arrow_size=0.3, linewidth=0.5)
 	
 	fig
 end
@@ -921,6 +921,46 @@ end
 
 # ╔═╡ 8375f89a-b939-43df-9bfe-d94177591b53
 grid_spheres_and_rectangle_as_plate()
+
+# ╔═╡ 1204b80e-21ea-443b-80df-a43585ab010e
+begin
+	x, y, z = peaks(; n=15)
+	δx = (x[2] - x[1]) / 2
+	δy = (y[2] - y[1]) / 2
+	cbarPal = :Spectral_11
+	ztmp = (z .- minimum(z)) ./ (maximum(z .- minimum(z)))
+	cmap_b = get(colorschemes[cbarPal], ztmp)
+	cmap2 = reshape(cmap_b, size(z))
+	ztmp2 = abs.(z) ./ maximum(abs.(z)) .+ 0.15
+end
+
+# ╔═╡ 8643a8b5-8e4f-4e47-969c-9a64102510e7
+function histogram_or_bars_in_3d()
+	fig = Figure(size=(1200, 800), fontsize=26)
+	ax1 = Axis3(fig[1, 1]; aspect=(1, 1, 1), perspectiveness=0.5)
+	ax2 = Axis3(fig[1, 2]; aspect=(1, 1, 1), perspectiveness=0.5)
+	ax3 = Axis3(fig[1, 3]; aspect=(1, 1, 1), perspectiveness=0.5)
+	rectMesh = Rect3f(Vec3f(-0.5, -0.5, 0), Vec3f(1, 1, 1))
+	meshscatter!(
+		ax1, x, y, 0 * z; marker=rectMesh, color=z[:], 
+		markersize=Vec3f.(2δx, 2δy, z[:]), colormap=(:Spectral_11, 0.25), 
+		shading=NoShading, transparency=true)
+	limits!(ax1, -3.5, 3.5, -3.5, 3.5, -7.45, 7.45)
+	meshscatter!(
+		ax3, x, y, 0 * z; marker=rectMesh, color=z[:], 
+		markersize=Vec3f.(2δx, 2δy, z[:]), colormap=(:Spectral_11, 0.25), 
+		shading=NoShading, transparency=true)
+	for (idx, i) in enumerate(x), (idy, j) in enumerate(y)
+		rectMesh=Rect3f(Vec3f(i-δx, j-δy, 0), Vec3f(2δx, 2δy, z[idx, idy]))
+		recmesh=GeometryBasics.mesh(rectMesh)
+		lines!(ax2, recmesh; color=(cmap2[idx, idy], ztmp2[idx, idy]))
+		lines!(ax3, recmesh; color=(cmap2[idx, idy], ztmp2[idx, idy]))
+	end
+	fig
+end
+
+# ╔═╡ 18591ccf-60b4-408f-906b-af9a3ad30dfc
+histogram_or_bars_in_3d()
 
 # ╔═╡ 37cc6299-6649-4dd8-b3ba-0c659af3535b
 fig = scatterlines(1:10, 1:10)
@@ -3167,5 +3207,8 @@ uuid = "23338594-aafe-5451-b93e-139f81909106"
 # ╠═8c9b8421-3d14-4792-af5b-774319cce02a
 # ╠═0924d4a1-2306-4c4d-b761-422218283f0e
 # ╠═8375f89a-b939-43df-9bfe-d94177591b53
+# ╠═1204b80e-21ea-443b-80df-a43585ab010e
+# ╠═8643a8b5-8e4f-4e47-969c-9a64102510e7
+# ╠═18591ccf-60b4-408f-906b-af9a3ad30dfc
 # ╟─00000000-0000-0000-0000-000000000001
 # ╟─00000000-0000-0000-0000-000000000002
