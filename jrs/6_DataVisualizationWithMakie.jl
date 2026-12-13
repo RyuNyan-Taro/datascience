@@ -31,6 +31,12 @@ using GLMakie
 # ╔═╡ b42f54f8-1d23-409a-9eb6-0454e67a9c83
 using TestImages
 
+# ╔═╡ d497fef5-a6c6-4e35-8fe7-b84e80e08969
+using LinearAlgebra
+
+# ╔═╡ d34e7ffb-a599-4d4c-ba66-30de0bbfc348
+using GeometryBasics
+
 # ╔═╡ 99c76e5e-c0bc-4320-86c3-2df1eb85dcd1
 CairoMakie.activate!()
 
@@ -838,6 +844,141 @@ end
 # ╔═╡ 4b984547-b6cd-4f4c-8488-8d5fcf90b615
 mixing_surface_contour3d_contour_and_contourf()
 
+# ╔═╡ 3ed6263a-167a-4d9b-9623-94ad29748fd9
+function arrows_and_streamplot_in_3d()
+	ps = [Point3f(x, y, z) for x=-3:1:3 for y=-3:1:3 for z=-3:1:3]
+	ns = map(p -> 0.1 * rand() * Vec3f(p[2], p[3], p[1]), ps)
+	lengths = norm.(ns)
+	flowField(x, y, z) = Point(-y + x * (-1 + x^2 + y^2)^2, 
+							  x + y * (-1 + x^2 + y^2), z + x * (y - z^2))
+	fig = Figure(size=(1200, 800), fontsize=26)
+	axs = [Axis3(fig[1, i]; aspect=(1, 1, 1), perspectiveness=0.5) for i=1:2]
+	arrows3d!(axs[1], ps, ns, color=lengths, tiplength=0.25)
+	streamplot!(axs[2], flowField, -4 .. 4, -4 .. 4, -4 .. 4, 
+			   colormap=:plasma, gridsize=(7, 7), arrow_size=0.3, linewidth=0.5)
+	
+	fig
+end
+
+# ╔═╡ a2a71d4d-3066-4728-a820-f2c89ec626ef
+arrows_and_streamplot_in_3d()
+
+# ╔═╡ 5f38c288-b1e4-4005-b61a-c295e74fefc8
+function mesh_volume_contour()
+	rectMesh = Rect3f(Vec3f(-0.5), Vec3f(2))
+	recmesh = GeometryBasics.mesh(rectMesh)
+	sphere = Sphere(Point3f(0), 3)
+	spheremesh = GeometryBasics.mesh(Tesselation(sphere, 64))
+
+	colors = [rand() for _ in recmesh.position]
+
+	x = y = z = 1..10
+	vals = randn(10, 10, 10)
+	
+	fig = Figure(size=(1200, 400))
+	axs = [Axis3(fig[1, i]; aspect=(1, 1, 1), perspectiveness=0.5) for i=1:3]
+
+	mesh!(axs[1], recmesh; color=colors, colormap=:rainbow, shading=NoShading)
+	mesh!(axs[1], spheremesh; color=(:black, 0.25), transparency=true)
+	volume!(axs[2], x, y, z, vals; colormap=Reverse(:plasma))
+	contour!(axs[3], x, y, z, vals; colormap=Reverse(:plasma))
+
+	fig
+end
+
+# ╔═╡ 7852eca4-a818-4eba-939a-b62a017cb9d6
+mesh_volume_contour()
+
+# ╔═╡ 8c9b8421-3d14-4792-af5b-774319cce02a
+begin
+	seed!(123)
+	spheresGrid = [Point3f(i,j,k) for i in 1:2:10 for j in 1:2:10 for k in 1:2:10]
+	colorSphere = [RGBA(i * 0.1, j * 0.1, k * 0.1, 0.75) for i in 1:2:10 for j in 1:2:10 for k in 1:2:10]
+	spheresPlane = [Point3f(i,j,k) for i in 1:2.5:23 for j in 1:2.5:10 for k in 1:2.5:4]
+	cmap = get(colorschemes[:plasma], range(0, 1, 50))
+	colorsPlane = cmap[rand(1:50,50)]
+	rectMesh = Rect3f(Vec3f(-1, -1, 2.1), Vec3f(16, 11, 0.5))
+	recmesh = GeometryBasics.mesh(rectMesh)
+	colors = [RGBA(rand(4)...) for v in recmesh.position]
+end
+
+# ╔═╡ 0924d4a1-2306-4c4d-b761-422218283f0e
+function grid_spheres_and_rectangle_as_plate()
+	perspectiveness=0.5
+	aspect = :data
+	fig = with_theme(theme_dark()) do
+		fig = Figure(size=(1200, 800))
+		ax1 = Axis3(fig[1, 1]; aspect, perspectiveness, azimuth=0.72)
+		ax2 = Axis3(fig[1, 2]; aspect, perspectiveness)
+		meshscatter!(ax1, spheresGrid; color=colorSphere, markersize=1, shading=NoShading)
+		meshscatter!(ax2, spheresPlane; color=colorsPlane, markersize=0.75, backlight=1.0f0)
+		mesh!(recmesh; color=colors, colormap=:rainbow, shading=NoShading)
+		limits!(ax1, 0, 20, 0, 10, 0, 10)
+		fig
+	end
+	fig
+end
+
+# ╔═╡ 8375f89a-b939-43df-9bfe-d94177591b53
+grid_spheres_and_rectangle_as_plate()
+
+# ╔═╡ 1204b80e-21ea-443b-80df-a43585ab010e
+begin
+	x, y, z = peaks(; n=15)
+	δx = (x[2] - x[1]) / 2
+	δy = (y[2] - y[1]) / 2
+	cbarPal = :Spectral_11
+	ztmp = (z .- minimum(z)) ./ (maximum(z .- minimum(z)))
+	cmap_b = get(colorschemes[cbarPal], ztmp)
+	cmap2 = reshape(cmap_b, size(z))
+	ztmp2 = abs.(z) ./ maximum(abs.(z)) .+ 0.15
+end
+
+# ╔═╡ 8643a8b5-8e4f-4e47-969c-9a64102510e7
+function histogram_or_bars_in_3d()
+	fig = Figure(size=(1200, 800), fontsize=26)
+	ax1 = Axis3(fig[1, 1]; aspect=(1, 1, 1), perspectiveness=0.5)
+	ax2 = Axis3(fig[1, 2]; aspect=(1, 1, 1), perspectiveness=0.5)
+	ax3 = Axis3(fig[1, 3]; aspect=(1, 1, 1), perspectiveness=0.5)
+	rectMesh = Rect3f(Vec3f(-0.5, -0.5, 0), Vec3f(1, 1, 1))
+	meshscatter!(
+		ax1, x, y, 0 * z; marker=rectMesh, color=z[:], 
+		markersize=Vec3f.(2δx, 2δy, z[:]), colormap=(:Spectral_11, 0.25), 
+		shading=NoShading, transparency=true)
+	limits!(ax1, -3.5, 3.5, -3.5, 3.5, -7.45, 7.45)
+	meshscatter!(
+		ax3, x, y, 0 * z; marker=rectMesh, color=z[:], 
+		markersize=Vec3f.(2δx, 2δy, z[:]), colormap=(:Spectral_11, 0.25), 
+		shading=NoShading, transparency=true)
+	for (idx, i) in enumerate(x), (idy, j) in enumerate(y)
+		rectMesh=Rect3f(Vec3f(i-δx, j-δy, 0), Vec3f(2δx, 2δy, z[idx, idy]))
+		recmesh=GeometryBasics.mesh(rectMesh)
+		lines!(ax2, recmesh; color=(cmap2[idx, idy], ztmp2[idx, idy]))
+		lines!(ax3, recmesh; color=(cmap2[idx, idy], ztmp2[idx, idy]))
+	end
+	fig
+end
+
+# ╔═╡ 18591ccf-60b4-408f-906b-af9a3ad30dfc
+histogram_or_bars_in_3d()
+
+# ╔═╡ b509571e-19d1-4446-b3bb-b29fc7f29618
+function filled_line_and_linesegments_in_3D()
+	xs = range(-3, 3, 10)
+	lower = [Point3f(i, -i, 0) for i in range(0, 3, 100)]
+	upper = [Point3f(i, -i, sin(i) * exp(-(i + i))) for i in range(0, 3, length=100)]
+	fig = Figure(size=(1200, 800))
+	axs = [Axis3(fig[1, i]; elevation=pi/6, perspectiveness=0.5) for i=1:2]
+	band!(axs[1], lower, upper; color=repeat(norm.(upper), outer=2), colormap=:CMRmap)
+	lines!(axs[1], upper, color=:black)
+	linesegments!(axs[2], cos.(xs), xs, sin.(xs); linewidth=10, color=1:length(xs))
+
+	fig
+end
+
+# ╔═╡ 0aa9972e-5887-470c-8765-3237a809ecd2
+filled_line_and_linesegments_in_3D()
+
 # ╔═╡ 37cc6299-6649-4dd8-b3ba-0c659af3535b
 fig = scatterlines(1:10, 1:10)
 
@@ -853,7 +994,9 @@ Colors = "5ae59095-9a9b-59fe-a467-6f913c188581"
 Dates = "ade2ca70-3891-5945-98fb-dc099432e06a"
 Distributions = "31c24e10-a181-5473-b8eb-7969acd0382f"
 GLMakie = "e9467ef8-e4e7-5192-8a1a-b1aee30e663a"
+GeometryBasics = "5c1252a2-5f33-56bf-86c9-59e7332b4326"
 LaTeXStrings = "b964fa9f-0449-5b57-a5c2-d3ea65f4040f"
+LinearAlgebra = "37e2e46d-f89d-539d-b4ee-838fcccc9c8e"
 Random = "9a3f8284-a2c9-5f02-9a11-845980a1fd5c"
 TestImages = "5e47fb64-e119-507b-a336-dd2b206d9990"
 
@@ -863,6 +1006,7 @@ ColorSchemes = "~3.32.0"
 Colors = "~0.13.4"
 Distributions = "~0.25.136"
 GLMakie = "~0.13.17"
+GeometryBasics = "~0.5.13"
 LaTeXStrings = "~1.4.1"
 TestImages = "~1.9.0"
 """
@@ -873,7 +1017,7 @@ PLUTO_MANIFEST_TOML_CONTENTS = """
 
 julia_version = "1.13.3"
 manifest_format = "2.1"
-project_hash = "d10b96311cfca0f2b7d0e3138f721c7406ec2fca"
+project_hash = "09f2de59ce89a026d63de5f4777d569cc083900f"
 
 [[deps.AbstractFFTs]]
 deps = ["LinearAlgebra"]
@@ -3071,5 +3215,19 @@ uuid = "23338594-aafe-5451-b93e-139f81909106"
 # ╠═b42f54f8-1d23-409a-9eb6-0454e67a9c83
 # ╠═9414a026-10a9-4828-9b83-6cb031c9cff1
 # ╠═4b984547-b6cd-4f4c-8488-8d5fcf90b615
+# ╠═d497fef5-a6c6-4e35-8fe7-b84e80e08969
+# ╠═3ed6263a-167a-4d9b-9623-94ad29748fd9
+# ╠═a2a71d4d-3066-4728-a820-f2c89ec626ef
+# ╠═d34e7ffb-a599-4d4c-ba66-30de0bbfc348
+# ╠═5f38c288-b1e4-4005-b61a-c295e74fefc8
+# ╠═7852eca4-a818-4eba-939a-b62a017cb9d6
+# ╠═8c9b8421-3d14-4792-af5b-774319cce02a
+# ╠═0924d4a1-2306-4c4d-b761-422218283f0e
+# ╠═8375f89a-b939-43df-9bfe-d94177591b53
+# ╠═1204b80e-21ea-443b-80df-a43585ab010e
+# ╠═8643a8b5-8e4f-4e47-969c-9a64102510e7
+# ╠═18591ccf-60b4-408f-906b-af9a3ad30dfc
+# ╠═b509571e-19d1-4446-b3bb-b29fc7f29618
+# ╠═0aa9972e-5887-470c-8765-3237a809ecd2
 # ╟─00000000-0000-0000-0000-000000000001
 # ╟─00000000-0000-0000-0000-000000000002
