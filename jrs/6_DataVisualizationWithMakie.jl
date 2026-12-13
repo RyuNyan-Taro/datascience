@@ -889,6 +889,39 @@ end
 # ╔═╡ 7852eca4-a818-4eba-939a-b62a017cb9d6
 mesh_volume_contour()
 
+# ╔═╡ 8c9b8421-3d14-4792-af5b-774319cce02a
+begin
+	seed!(123)
+	spheresGrid = [Point3f(i,j,k) for i in 1:2:10 for j in 1:2:10 for k in 1:2:10]
+	colorSphere = [RGBA(i * 0.1, j * 0.1, k * 0.1, 0.75) for i in 1:2:10 for j in 1:2:10 for k in 1:2:10]
+	spheresPlane = [Point3f(i,j,k) for i in 1:2.5:23 for j in 1:2.5:10 for k in 1:2.5:4]
+	cmap = get(colorschemes[:plasma], range(0, 1, 50))
+	colorsPlane = cmap[rand(1:50,50)]
+	rectMesh = Rect3f(Vec3f(-1, -1, 2.1), Vec3f(16, 11, 0.5))
+	recmesh = GeometryBasics.mesh(rectMesh)
+	colors = [RGBA(rand(4)...) for v in recmesh.position]
+end
+
+# ╔═╡ 0924d4a1-2306-4c4d-b761-422218283f0e
+function grid_spheres_and_rectangle_as_plate()
+	perspectiveness=0.5
+	aspect = :data
+	fig = with_theme(theme_dark()) do
+		fig = Figure(size=(1200, 800))
+		ax1 = Axis3(fig[1, 1]; aspect, perspectiveness, azimuth=0.72)
+		ax2 = Axis3(fig[1, 2]; aspect, perspectiveness)
+		meshscatter!(ax1, spheresGrid; color=colorSphere, markersize=1, shading=NoShading)
+		meshscatter!(ax2, spheresPlane; color=colorsPlane, markersize=0.75, backlight=1.0f0)
+		mesh!(recmesh; color=colors, colormap=:rainbow, shading=NoShading)
+		limits!(ax1, 0, 20, 0, 10, 0, 10)
+		fig
+	end
+	fig
+end
+
+# ╔═╡ 8375f89a-b939-43df-9bfe-d94177591b53
+grid_spheres_and_rectangle_as_plate()
+
 # ╔═╡ 37cc6299-6649-4dd8-b3ba-0c659af3535b
 fig = scatterlines(1:10, 1:10)
 
@@ -3131,5 +3164,8 @@ uuid = "23338594-aafe-5451-b93e-139f81909106"
 # ╠═d34e7ffb-a599-4d4c-ba66-30de0bbfc348
 # ╠═5f38c288-b1e4-4005-b61a-c295e74fefc8
 # ╠═7852eca4-a818-4eba-939a-b62a017cb9d6
+# ╠═8c9b8421-3d14-4792-af5b-774319cce02a
+# ╠═0924d4a1-2306-4c4d-b761-422218283f0e
+# ╠═8375f89a-b939-43df-9bfe-d94177591b53
 # ╟─00000000-0000-0000-0000-000000000001
 # ╟─00000000-0000-0000-0000-000000000002
