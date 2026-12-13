@@ -962,6 +962,23 @@ end
 # ╔═╡ 18591ccf-60b4-408f-906b-af9a3ad30dfc
 histogram_or_bars_in_3d()
 
+# ╔═╡ b509571e-19d1-4446-b3bb-b29fc7f29618
+function filled_line_and_linesegments_in_3D()
+	xs = range(-3, 3, 10)
+	lower = [Point3f(i, -i, 0) for i in range(0, 3, 100)]
+	upper = [Point3f(i, -i, sin(i) * exp(-(i + i))) for i in range(0, 3, length=100)]
+	fig = Figure(size=(1200, 800))
+	axs = [Axis3(fig[1, i]; elevation=pi/6, perspectiveness=0.5) for i=1:2]
+	band!(axs[1], lower, upper; color=repeat(norm.(upper), outer=2), colormap=:CMRmap)
+	lines!(axs[1], upper, color=:black)
+	linesegments!(axs[2], cos.(xs), xs, sin.(xs); linewidth=10, color=1:length(xs))
+
+	fig
+end
+
+# ╔═╡ 0aa9972e-5887-470c-8765-3237a809ecd2
+filled_line_and_linesegments_in_3D()
+
 # ╔═╡ 37cc6299-6649-4dd8-b3ba-0c659af3535b
 fig = scatterlines(1:10, 1:10)
 
@@ -3210,5 +3227,7 @@ uuid = "23338594-aafe-5451-b93e-139f81909106"
 # ╠═1204b80e-21ea-443b-80df-a43585ab010e
 # ╠═8643a8b5-8e4f-4e47-969c-9a64102510e7
 # ╠═18591ccf-60b4-408f-906b-af9a3ad30dfc
+# ╠═b509571e-19d1-4446-b3bb-b29fc7f29618
+# ╠═0aa9972e-5887-470c-8765-3237a809ecd2
 # ╟─00000000-0000-0000-0000-000000000001
 # ╟─00000000-0000-0000-0000-000000000002
