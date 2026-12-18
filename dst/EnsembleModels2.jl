@@ -35,7 +35,7 @@ DecisionTreeRegressor = @load DecisionTreeRegressor pkg=DecisionTree
 # ╔═╡ 639ca3d5-9818-4415-b501-59a19e0953e7
 begin
 	tree = machine(DecisionTreeRegressor(), X, y)
-	e = evaluate!(
+	_e = evaluate!(
 		tree, resampling=Holdout(fraction_train=0.8), 
 		measure=[rms, rmslp1]
 	)
@@ -50,11 +50,11 @@ end
 # ╔═╡ 275e0f51-c6f2-4afd-9431-6378d021261c
 begin
 	rng = StableRNG(5123)
-	m = machine(forest, X, y)
-	r = range(forest, :n, lower=10, upper=1000)
+	_m = machine(forest, X, y)
+	_r = range(forest, :n, lower=10, upper=1000)
 	curves = learning_curve(
-		m, resampling=Holdout(fraction_train=0.8, rng=rng), 
-		range=r, measure=rms
+		_m, resampling=Holdout(fraction_train=0.8, rng=rng), 
+		range=_r, measure=rms
 	)
 end
 
@@ -76,6 +76,37 @@ forest.n = 150
 params(forest) |> pprint
 
 # ╔═╡ 0ae50c8c-f08e-42f4-95c2-3c034ec3e846
+begin
+	r_sf = range(forest, :(model.n_subfeatures), lower=1, upper=12)
+	r_bf = range(forest, :bagging_fraction, lower=0.4, upper=1.0)
+end
+
+# ╔═╡ 9fd016dc-442f-43bc-86f1-e25a4214d1e6
+begin
+	tuned_forest = TunedModel(
+		model=forest, 
+		tuning=Grid(resolution=3), 
+		resampling=CV(nfolds=6, rng=StableRNG(32)), 
+		ranges=[r_sf, r_bf], 
+		measure=rms
+	)
+	m = machine(tuned_forest, X, y)
+	e = evaluate!(
+		m, resampling=Holdout(fraction_train=0.8), 
+		measure=[rms, rmslp1]
+	)
+end
+
+# ╔═╡ 9dd86709-3156-495b-82ad-e6e0b4d1180c
+plot(m)
+
+# ╔═╡ 719a4d68-cc12-4d53-8508-624ed8b98c10
+begin
+	y_hat = predict(m, X)
+	@show rms(y_hat, y)
+end
+
+# ╔═╡ 74501582-c1d1-49cc-98aa-b16d0cb85eab
 
 
 # ╔═╡ Cell order:
@@ -91,3 +122,7 @@ params(forest) |> pprint
 # ╠═a4e5e5d5-8fa6-4d82-8f7b-2f7e2f83a458
 # ╠═efdc4519-b1ff-475c-bb33-104b5c37debb
 # ╠═0ae50c8c-f08e-42f4-95c2-3c034ec3e846
+# ╠═9fd016dc-442f-43bc-86f1-e25a4214d1e6
+# ╠═9dd86709-3156-495b-82ad-e6e0b4d1180c
+# ╠═719a4d68-cc12-4d53-8508-624ed8b98c10
+# ╠═74501582-c1d1-49cc-98aa-b16d0cb85eab
