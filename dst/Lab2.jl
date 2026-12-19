@@ -13,6 +13,15 @@ end
 # ╔═╡ 46930a53-06ad-4339-9d75-fcf8e119f37e
 using Statistics, StatsBase
 
+# ╔═╡ f65088ba-a29f-4058-9a5b-602084abaf42
+using CSV
+
+# ╔═╡ 83d41aa7-c80c-4783-87cb-81f67f8b956f
+using RDatasets
+
+# ╔═╡ 529c17f1-a7e5-47d0-bebe-30b0383d1ce3
+using DataFrames
+
 # ╔═╡ 4f74fdc9-9522-4f6d-ad53-eeed36a002ba
 begin
 	x = [1, 3, 2, 5]
@@ -95,6 +104,29 @@ X = [1 2; 3 4; 5 6]
 # ╔═╡ 25a5a142-4774-4943-9f63-c56a94808bff
 size(X)
 
+# ╔═╡ 143e5dc4-3f59-4c0d-ae5e-06d61f7fa538
+begin
+	auto = dataset("ISLR", "Auto")
+	first(auto, 3)
+	describe(auto)
+end
+
+# ╔═╡ 374b2783-e3a5-47bc-8574-764fe62b8929
+names(auto)
+
+# ╔═╡ 8e506dd4-b818-4211-aff8-b328bcdc5114
+begin
+	@show size(auto)
+	@show nrow(auto)
+	@show ncol(auto)
+end
+
+# ╔═╡ 82e78597-2f3c-46ee-8e2b-5761e652070b
+
+
+# ╔═╡ ce14ef64-f36b-4233-8358-58fbcc511b61
+
+
 # ╔═╡ Cell order:
 # ╠═64219f88-fb9a-11f1-b7a0-f7a9ae7af68f
 # ╠═4f74fdc9-9522-4f6d-ad53-eeed36a002ba
@@ -116,3 +148,11 @@ size(X)
 # ╠═6c35842a-e458-4b45-8d01-b40d9ca6670f
 # ╠═b5e9d7ed-43af-47d7-814b-38c196356747
 # ╠═25a5a142-4774-4943-9f63-c56a94808bff
+# ╠═f65088ba-a29f-4058-9a5b-602084abaf42
+# ╠═83d41aa7-c80c-4783-87cb-81f67f8b956f
+# ╠═529c17f1-a7e5-47d0-bebe-30b0383d1ce3
+# ╠═143e5dc4-3f59-4c0d-ae5e-06d61f7fa538
+# ╠═374b2783-e3a5-47bc-8574-764fe62b8929
+# ╠═8e506dd4-b818-4211-aff8-b328bcdc5114
+# ╠═82e78597-2f3c-46ee-8e2b-5761e652070b
+# ╠═ce14ef64-f36b-4233-8358-58fbcc511b61
