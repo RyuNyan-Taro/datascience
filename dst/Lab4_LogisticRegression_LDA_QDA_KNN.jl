@@ -59,8 +59,19 @@ begin
 	ylabel!("Volume")
 end
 
-# ╔═╡ a218b21b-dd05-4a9d-b682-be3250b9d14a
+# ╔═╡ fdf621b3-48fe-41da-b34d-88f957ab1d73
+begin
+	y_cor = coerce(y, OrderedFactor)
+	classes(y_cor[1])
+end
 
+# ╔═╡ 64664213-fadb-4f26-80c2-9e81d9c58f37
+begin
+	cm_cor = countmap(y_cor)
+	categories, vals = collect(keys(cm_cor)), collect(values(cm_cor))
+	Plots.bar(categories, vals, title="Bar Chart Example", legend=false)
+	ylabel!("NUmber of occurrences")
+end
 
 # ╔═╡ Cell order:
 # ╠═aa1b58dc-fc72-11f1-bbec-f5fd0a3941ca
@@ -73,4 +84,5 @@ end
 # ╠═6a2a199c-b9df-4e25-8fc7-942bb1dcdc39
 # ╠═68f1fdfd-4638-48ed-976d-00b217a4cac2
 # ╠═054210e5-61a9-44e2-b370-c8c263963ade
-# ╠═a218b21b-dd05-4a9d-b682-be3250b9d14a
+# ╠═fdf621b3-48fe-41da-b34d-88f957ab1d73
+# ╠═64664213-fadb-4f26-80c2-9e81d9c58f37
