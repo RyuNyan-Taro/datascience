@@ -46,12 +46,6 @@ begin
 	X = select(smarket, Not(:Direction))
 end
 
-# ╔═╡ 6a2a199c-b9df-4e25-8fc7-942bb1dcdc39
-begin
-	cm = X |> Matrix |> cor
-	round.(cm, sigdigits=1)
-end
-
 # ╔═╡ 054210e5-61a9-44e2-b370-c8c263963ade
 begin
 	plot(X.Volume, size=(800, 600), linewidth=2, legend=false)
@@ -73,6 +67,86 @@ begin
 	ylabel!("NUmber of occurrences")
 end
 
+# ╔═╡ 9847832a-2f48-4d45-99ef-d667a592ac92
+begin
+	LogisticClassifier = @load LogisticClassifier pkg=MLJLinearModels
+	X2 = select(X, Not([:Year, :Today]))
+	classif = machine(LogisticClassifier(), X2, y)
+end
+
+# ╔═╡ 2d198329-5f1c-4ccd-b6f4-e034324ca855
+begin
+	train = 1:findlast(X.Year .< 2005)
+	test = last(train)+1:length(y)
+end
+
+# ╔═╡ abb9e652-3d59-4e1d-8a57-5927fa36da21
+fit!(classif, rows=train)
+
+# ╔═╡ 94cd4d25-8306-4ef3-9c1d-747065690d9c
+Xnew = (Lag1 = [1.2, 1.5], Lag2 = [1.1, -0.8])
+
+# ╔═╡ c3111e7b-4c79-4518-8f9d-8ab947645c84
+cross_entropy(y_hat, y) |> mean |> r3
+
+# ╔═╡ ce39d337-5579-4d14-8304-c68fa79df6c0
+misclassification_rate(y_hat, y) |> r3
+
+# ╔═╡ b6a67b86-3a45-40ca-8cdf-c55f413ffd20
+begin
+	@show false_positive(cm)
+	@show accuracy(y_hat, y) |> r3
+	@show positive_predictive_value(y_hat, y) |> r3
+	@show recall(y_hat, y) |> r3
+	@show f1score(y_hat, y) |> r3
+end
+
+# ╔═╡ fa013fa0-69a2-4920-b470-05208983c526
+accuracy(y_hat, y[test]) |> r3
+
+# ╔═╡ f5fdd92a-651e-465b-b3d6-2b64d75370b8
+y_hat |> pprint
+
+# ╔═╡ 79f81c59-4ad3-4bbe-9799-9d5133ca4c74
+mode.(y_hat)
+
+# ╔═╡ 6934e4fd-7794-494c-a53a-7f53af61d7cc
+cm = confusion_matrix(y_hat, y)
+
+# ╔═╡ d867da94-1b74-4f2d-a980-749fcb37f6e7
+# ╠═╡ disabled = true
+#=╠═╡
+y_hat = predict_mode(classif, X2)
+  ╠═╡ =#
+
+# ╔═╡ 86991269-852a-41e6-a961-134fd49b8bac
+# ╠═╡ disabled = true
+#=╠═╡
+begin
+	fit!(classif)
+	y_hat = MLJ.predict(classif, X2)
+	y_hat[1:3]
+end
+  ╠═╡ =#
+
+# ╔═╡ 6ec17367-e0ee-4767-9462-0ca62eee00cd
+# ╠═╡ disabled = true
+#=╠═╡
+y_hat = predict_mode(classif, rows=test)
+  ╠═╡ =#
+
+# ╔═╡ e74f4b2f-e719-4cfa-80dd-5b67acab26eb
+y_hat = MLJ.predict(classif, Xnew)
+
+# ╔═╡ 6a2a199c-b9df-4e25-8fc7-942bb1dcdc39
+# ╠═╡ disabled = true
+#=╠═╡
+begin
+	cm = X |> Matrix |> cor
+	round.(cm, sigdigits=1)
+end
+  ╠═╡ =#
+
 # ╔═╡ Cell order:
 # ╠═aa1b58dc-fc72-11f1-bbec-f5fd0a3941ca
 # ╠═ca40e2b8-45f7-43fe-a4f3-3ced40c6f194
@@ -86,3 +160,18 @@ end
 # ╠═054210e5-61a9-44e2-b370-c8c263963ade
 # ╠═fdf621b3-48fe-41da-b34d-88f957ab1d73
 # ╠═64664213-fadb-4f26-80c2-9e81d9c58f37
+# ╠═9847832a-2f48-4d45-99ef-d667a592ac92
+# ╠═86991269-852a-41e6-a961-134fd49b8bac
+# ╠═c3111e7b-4c79-4518-8f9d-8ab947645c84
+# ╠═d867da94-1b74-4f2d-a980-749fcb37f6e7
+# ╠═ce39d337-5579-4d14-8304-c68fa79df6c0
+# ╠═6934e4fd-7794-494c-a53a-7f53af61d7cc
+# ╠═b6a67b86-3a45-40ca-8cdf-c55f413ffd20
+# ╠═2d198329-5f1c-4ccd-b6f4-e034324ca855
+# ╠═abb9e652-3d59-4e1d-8a57-5927fa36da21
+# ╠═6ec17367-e0ee-4767-9462-0ca62eee00cd
+# ╠═fa013fa0-69a2-4920-b470-05208983c526
+# ╠═94cd4d25-8306-4ef3-9c1d-747065690d9c
+# ╠═e74f4b2f-e719-4cfa-80dd-5b67acab26eb
+# ╠═f5fdd92a-651e-465b-b3d6-2b64d75370b8
+# ╠═79f81c59-4ad3-4bbe-9799-9d5133ca4c74
