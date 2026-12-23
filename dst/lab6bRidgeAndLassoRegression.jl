@@ -69,10 +69,10 @@ begin
 	xlabel!("Salary")
 	ylabel!("Density")
 	edfit = D.fit_mle(D.Exponential, y)
-	xx = range(minimum(y), 2500, length=100)
-	yy = pdf.(edfit, xx)
+	_xx = range(minimum(y), 2500, length=100)
+	yy = pdf.(edfit, _xx)
 	plot!(
-		xx, 
+		_xx, 
 		yy, 
 		label = "Exponential distribution fit", 
 		linecolor = :orange, 
@@ -88,6 +88,68 @@ schema(X)
 
 # ╔═╡ 3377a3ca-5c43-45ae-93b2-4657859ed2ef
 schema(Xc)
+
+# ╔═╡ 8ead3ff2-f033-4611-bfa3-29e83adf4474
+model = Standardizer() |> OneHotEncoder() |> LinearRegressor()
+
+# ╔═╡ daccce3a-7008-47ff-b4f3-2c9ec4131c62
+pipe = machine(model, Xc, y)
+
+# ╔═╡ 399737b3-c958-4799-bcef-a497fcd56418
+fit!(pipe, rows=train)
+
+# ╔═╡ 89f32e22-93e2-4ed4-a78a-256694652f8e
+y_hat = MLJ.predict(pipe, rows=test)
+
+# ╔═╡ f0f64634-77df-4c00-9f4e-4c01f9b77330
+round(rms(y_hat, y[test])^2, sigdigits=4)
+
+# ╔═╡ 73a37f7e-b2f1-41e2-bab3-b06ab5407c1f
+res = y_hat .- y[test]
+
+# ╔═╡ 88fee734-bfe3-45d1-8335-31dd7cac9ca2
+begin
+	plot(
+		res, 
+		line = :stem, 
+		ylims = (-1300, 1000), 
+		linewidth = 3,
+		marker = :circle, 
+		legend = false, 
+		size = ((800, 600))
+	)
+	hline!([0], linewidth=2, color=:red)
+	xlabel!("Index")
+	ylabel!("Residual (y_hat - y)")
+end
+
+# ╔═╡ 9b851397-a3af-4f4e-9878-b6bf3baa5d05
+begin
+	histogram(
+    res,
+    bins = 30,
+    normalize = true,
+    color = :green,
+    label = false,
+    size = (800, 600),
+    xlims = (-1100, 1100),
+)
+
+xx    = range(-1100, 1100, length = 100)
+ndfit = D.fit_mle(D.Normal, res)
+lfit  = D.fit_mle(D.Laplace, res)
+
+plot!(xx, pdf.(ndfit, xx), linecolor = :orange, label = "Normal fit", linewidth = 3)
+plot!(xx, pdf.(lfit, xx), linecolor = :magenta, label = "Laplace fit", linewidth = 3)
+xlabel!("Residual (ŷ - y)")
+ylabel!("Density")
+end
+
+# ╔═╡ 3137e264-ce3f-4c32-afef-21782840adb5
+pdf.(ndfit, _xx)
+
+# ╔═╡ dd02914c-44f3-4cff-9b8b-63b76ec7c678
+ndfit
 
 # ╔═╡ Cell order:
 # ╠═888db1bc-febb-11f1-8c25-0f6f0702f0c0
@@ -105,3 +167,13 @@ schema(Xc)
 # ╠═09a12c30-13cf-47eb-9245-d56b8cda26f1
 # ╠═024d0f42-0988-4e7f-8b12-b187c53ac8cf
 # ╠═3377a3ca-5c43-45ae-93b2-4657859ed2ef
+# ╠═8ead3ff2-f033-4611-bfa3-29e83adf4474
+# ╠═daccce3a-7008-47ff-b4f3-2c9ec4131c62
+# ╠═399737b3-c958-4799-bcef-a497fcd56418
+# ╠═89f32e22-93e2-4ed4-a78a-256694652f8e
+# ╠═f0f64634-77df-4c00-9f4e-4c01f9b77330
+# ╠═73a37f7e-b2f1-41e2-bab3-b06ab5407c1f
+# ╠═88fee734-bfe3-45d1-8335-31dd7cac9ca2
+# ╠═9b851397-a3af-4f4e-9878-b6bf3baa5d05
+# ╠═3137e264-ce3f-4c32-afef-21782840adb5
+# ╠═dd02914c-44f3-4cff-9b8b-63b76ec7c678
