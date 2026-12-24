@@ -2,7 +2,7 @@
 
 julia_version = "1.13.3"
 manifest_format = "2.1"
-project_hash = "f6acf1cca7528f5c0e009496e1d9a289840f1d78"
+project_hash = "1bb955c6584ea40eaf52de96dbc7e1e8ba368281"
 
 [[deps.ARFFFiles]]
 deps = ["CategoricalArrays", "Dates", "OrderedCollections", "Parsers", "Tables"]
@@ -1420,6 +1420,20 @@ registries = "General"
 uuid = "88015f11-f218-50d7-93a8-a6af411a945d"
 version = "4.3.1"
 
+[[deps.LIBLINEAR]]
+deps = ["Libdl", "SparseArrays", "liblinear_jll"]
+git-tree-sha1 = "2cd424d3bf9b36098009df5b1f399614c12b2ee4"
+registries = "General"
+uuid = "2d691ee1-e668-5016-a719-b2531b85e0f5"
+version = "0.7.1"
+
+[[deps.LIBSVM]]
+deps = ["LIBLINEAR", "LinearAlgebra", "ScikitLearnBase", "SparseArrays", "libsvm_jll"]
+git-tree-sha1 = "9016c6032aac779b13bbd1b3ce997606a6eb7a2b"
+registries = "General"
+uuid = "b1bec4e5-fd48-53fe-b0cb-9723c09d164b"
+version = "0.8.1"
+
 [[deps.LLVM]]
 deps = ["CEnum", "LLVMExtra_jll", "Libdl", "PrecompileTools", "Preferences", "Printf", "ScopedValues", "Unicode"]
 git-tree-sha1 = "eddee1ef1a8d678175f76ff4366cc2d3d2b6f241"
@@ -1715,6 +1729,13 @@ git-tree-sha1 = "9cfb6405bf242832e6d456371da76ab9764b37e1"
 registries = "General"
 uuid = "614be32b-d00c-4edb-bd02-1eb411ab5e55"
 version = "0.7.1"
+
+[[deps.MLJLIBSVMInterface]]
+deps = ["CategoricalArrays", "CategoricalDistributions", "LIBSVM", "MLJModelInterface", "Statistics"]
+git-tree-sha1 = "6bdf53edd751d335c1014cf0c3384eb1e8b3ad20"
+registries = "General"
+uuid = "61c7150f-6c77-4bb1-949c-13197eac2a52"
+version = "0.2.2"
 
 [[deps.MLJModelInterface]]
 deps = ["InteractiveUtils", "REPL", "Random", "ScientificTypesBase", "StatisticalTraits"]
@@ -3459,6 +3480,13 @@ registries = "General"
 uuid = "36db933b-70db-51c0-b978-0f229ee0e533"
 version = "1.30.4+0"
 
+[[deps.liblinear_jll]]
+deps = ["Artifacts", "JLLWrappers", "Libdl"]
+git-tree-sha1 = "7f5f1953394b74739eaebd345f4515515a022a5b"
+registries = "General"
+uuid = "275f1f90-abd2-5ca1-9ad8-abd4e3d66eb7"
+version = "2.47.0+0"
+
 [[deps.libpng_jll]]
 deps = ["Artifacts", "JLLWrappers", "Libdl", "Zlib_jll"]
 git-tree-sha1 = "1fcd6cf05d23adab0b5ffc496d020537215751dc"
@@ -3472,6 +3500,13 @@ git-tree-sha1 = "e067c8bae65bb40866552296a2d5b4dc65b8928f"
 registries = "General"
 uuid = "075b6546-f08a-558a-be8f-8157d0f608a5"
 version = "1.80.702+0"
+
+[[deps.libsvm_jll]]
+deps = ["Artifacts", "CompilerSupportLibraries_jll", "JLLWrappers", "LLVMOpenMP_jll", "Libdl", "Pkg"]
+git-tree-sha1 = "7625dde5e9eab416c1cb791627f065ce55297eff"
+registries = "General"
+uuid = "08558c22-525a-5d2a-acf6-0ac6658ffce4"
+version = "3.25.0+0"
 
 [[deps.libva_jll]]
 deps = ["Artifacts", "JLLWrappers", "Libdl", "Xorg_libX11_jll", "Xorg_libXext_jll", "Xorg_libXfixes_jll", "libdrm_jll"]
