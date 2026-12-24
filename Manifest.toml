@@ -2,7 +2,7 @@
 
 julia_version = "1.13.3"
 manifest_format = "2.1"
-project_hash = "1bb955c6584ea40eaf52de96dbc7e1e8ba368281"
+project_hash = "8f8a94bdc8e8ac53aabd227f9f634109b1c0c681"
 
 [[deps.ARFFFiles]]
 deps = ["CategoricalArrays", "Dates", "OrderedCollections", "Parsers", "Tables"]
@@ -385,6 +385,13 @@ git-tree-sha1 = "05ba0d07cd4fd8b7a39541e31a7b0254704ea581"
 registries = "General"
 uuid = "fb6a15b2-703c-40df-9091-08a04967cfa9"
 version = "0.1.13"
+
+[[deps.Clustering]]
+deps = ["Distances", "LinearAlgebra", "NearestNeighbors", "Printf", "Random", "SparseArrays", "Statistics", "StatsBase"]
+git-tree-sha1 = "fbe15b2ef6c50fe5ddedbf69a1fc811c88da2124"
+registries = "General"
+uuid = "aaaa29a8-35af-508c-8bc3-b662a17a0fe5"
+version = "0.15.9"
 
 [[deps.CodeTracking]]
 deps = ["InteractiveUtils", "REPL", "UUIDs"]
@@ -1709,6 +1716,13 @@ weakdeps = ["StatisticalMeasures"]
     [deps.MLJBase.extensions]
     DefaultMeasuresExt = "StatisticalMeasures"
 
+[[deps.MLJClusteringInterface]]
+deps = ["Clustering", "Distances", "LinearAlgebra", "MLJModelInterface", "StatsBase"]
+git-tree-sha1 = "016fc1479a9e8816db16e82605e2f408be22f1c2"
+registries = "General"
+uuid = "d354fa79-ed1c-40d4-88ef-b8c7bd1568af"
+version = "0.1.13"
+
 [[deps.MLJDecisionTreeInterface]]
 deps = ["CategoricalArrays", "DecisionTree", "MLJModelInterface", "Random", "Tables"]
 git-tree-sha1 = "2c58d010e9aca5e8c0804d35c3dbde5520a43ba0"
@@ -2013,6 +2027,13 @@ weakdeps = ["ChainRulesCore"]
 
     [deps.NaNMath.extensions]
     ChainRulesCoreExt = "ChainRulesCore"
+
+[[deps.NearestNeighbors]]
+deps = ["AbstractTrees", "Distances", "StaticArrays"]
+git-tree-sha1 = "9275214d1031c9f13822fae0ea60e2904f0c94fa"
+registries = "General"
+uuid = "b8a86587-4115-5ab1-83bc-aa920d37bbce"
+version = "1.1.0"
 
 [[deps.Netpbm]]
 deps = ["FileIO", "ImageCore", "ImageMetadata"]
