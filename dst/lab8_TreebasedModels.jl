@@ -124,6 +124,21 @@ fitted_params(mtm).best_model.decision_tree_classifier
 # ╔═╡ b39a4427-4699-45d3-9710-eee42bb5e766
 fit!(mtm, rows=train_bos)
 
+# ╔═╡ 2f50db4e-f519-41ba-83ec-402007f94ac1
+md"# Random Forest"
+
+# ╔═╡ a1ea7832-a68c-4bf7-8d5b-0cae399cd006
+RFR = @load RandomForestRegressor pkg=MLJScikitLearnInterface
+
+# ╔═╡ 70da07af-e5e6-4837-a099-6df3f21d2818
+rf_mdl = RFR()
+
+# ╔═╡ 2de9e87a-342e-4ae9-89cf-762d6f63cab9
+rf = machine(rf_mdl, X_bos_coe, y_bos)
+
+# ╔═╡ f7cf9132-1f7d-4e25-a2ce-fe953a9a95d9
+fit!(rf, rows=train_bos)
+
 # ╔═╡ 3e1814c4-38cc-43aa-bed0-9aedc73dbaa8
 misclassification_rate(ypred, y)
 
@@ -136,11 +151,20 @@ round(rms(ypred, y_bos[test_bos]), sigdigits=3)
 # ╔═╡ 6dcc8513-9683-452f-9dc1-e40f3558f574
 round(rms(ypred, y_bos[test_bos]), sigdigits=3)
 
+# ╔═╡ 80263033-76e4-48ab-9e39-b839046e7c1b
+round(mape(ypred, y_bos[test_bos]), sigdigits=3)
+
+# ╔═╡ 8e55507f-345e-4b4d-8b76-88adb0eadca8
+
+
 # ╔═╡ e1224e76-90fb-45c0-9c67-0595a80be40a
 # ╠═╡ disabled = true
 #=╠═╡
 mtm = machine(tm, X, y)
   ╠═╡ =#
+
+# ╔═╡ c759a633-3b99-488a-8758-a1be99994939
+ypred = MLJ.predict(rf, rows=test_bos)
 
 # ╔═╡ 371e5bdb-5d27-4fc9-8b39-90b8ebab15dc
 # ╠═╡ disabled = true
@@ -158,7 +182,10 @@ ypred = predict_mode(mtm, rows=test)
   ╠═╡ =#
 
 # ╔═╡ acd84057-8ffa-4fdc-acd5-9079271c65e2
+# ╠═╡ disabled = true
+#=╠═╡
 ypred = MLJ.predict(mtm, rows=test_bos)
+  ╠═╡ =#
 
 # ╔═╡ bf3abfa8-672b-44b8-8b43-0453ec9eaea2
 # ╠═╡ disabled = true
@@ -236,3 +263,11 @@ ypred = predict_mode(mach, X)
 # ╠═b39a4427-4699-45d3-9710-eee42bb5e766
 # ╠═acd84057-8ffa-4fdc-acd5-9079271c65e2
 # ╠═6dcc8513-9683-452f-9dc1-e40f3558f574
+# ╟─2f50db4e-f519-41ba-83ec-402007f94ac1
+# ╠═a1ea7832-a68c-4bf7-8d5b-0cae399cd006
+# ╠═70da07af-e5e6-4837-a099-6df3f21d2818
+# ╠═2de9e87a-342e-4ae9-89cf-762d6f63cab9
+# ╠═f7cf9132-1f7d-4e25-a2ce-fe953a9a95d9
+# ╠═c759a633-3b99-488a-8758-a1be99994939
+# ╠═80263033-76e4-48ab-9e39-b839046e7c1b
+# ╠═8e55507f-345e-4b4d-8b76-88adb0eadca8
