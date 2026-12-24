@@ -80,6 +80,53 @@ Random.seed!(1515)
 # ╔═╡ 3aba4bfa-0be3-4e88-ba94-89475df7e235
 KMeans = @load KMeans pkg=Clustering
 
+# ╔═╡ 5b99ac5e-1592-47c3-9531-057b66590e7a
+SPCA2 = Pipeline(
+	Standardizer(), 
+	PCA(), 
+	KMeans(k=3)
+)
+
+# ╔═╡ 6358a420-0678-4a9d-9411-5d373f2fba01
+spca2 = machine(SPCA2, X)
+
+# ╔═╡ 39ac07f6-e370-46bc-a730-fd80ba985913
+fit!(spca2)
+
+# ╔═╡ 9c7637d7-f4d0-421d-a046-11d5fc065de4
+assignments = report(spca2).k_means.assignments
+
+# ╔═╡ c138c96d-84bc-427e-b257-f7573733842b
+begin
+	mask1 = assignments .== 1
+	mask2 = assignments .== 2
+	mask3 = assignments .== 3
+end
+
+# ╔═╡ f1f76f09-c0de-4e7e-9981-5bf7323d4a2d
+begin
+	p = plot(size=(800, 600))
+	legend_items = ["Group 1", "Group 2", "Group 3"]
+	for (i, (m, c)) in enumerate(zip((mask1, mask2, mask3), ("red", "green", "blue")))
+		scatter!(p, W[m, 1], W[m, 2], color=c, label=legend_items[i])
+	end
+	plot(p)
+	xlabel!("PCA-1")
+	ylabel!("PCA-2")
+end
+
+# ╔═╡ 546babd2-1602-4dc5-b77a-dbb8779c6309
+begin
+	_p = plot(size=(800, 600))
+	_legend_items = ["Group 1", "Group 2", "Group 3"]
+	for (i, (m, c)) in enumerate(zip((mask1, mask2, mask3), ("red", "green", "blue")))
+		scatter!(_p, W[m, 2], W[m, 3], color=c, label=_legend_items[i])
+	end
+	plot(_p)
+	xlabel!("PCA-2")
+	ylabel!("PCA-3")
+end
+
 # ╔═╡ Cell order:
 # ╠═47722b28-ff78-11f1-8dc1-33a892b9b8c3
 # ╠═d5adfb34-baca-46f1-a090-402df03903d5
@@ -100,3 +147,10 @@ KMeans = @load KMeans pkg=Clustering
 # ╠═bce1f0dd-cd31-495e-b86d-7cc212e3b482
 # ╠═f077881c-4cfe-4248-808c-e3686c90ac7e
 # ╠═3aba4bfa-0be3-4e88-ba94-89475df7e235
+# ╠═5b99ac5e-1592-47c3-9531-057b66590e7a
+# ╠═6358a420-0678-4a9d-9411-5d373f2fba01
+# ╠═39ac07f6-e370-46bc-a730-fd80ba985913
+# ╠═9c7637d7-f4d0-421d-a046-11d5fc065de4
+# ╠═c138c96d-84bc-427e-b257-f7573733842b
+# ╠═f1f76f09-c0de-4e7e-9981-5bf7323d4a2d
+# ╠═546babd2-1602-4dc5-b77a-dbb8779c6309
