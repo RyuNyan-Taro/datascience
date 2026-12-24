@@ -128,7 +128,30 @@ schema(df0) |> DataFrames.DataFrame
 md"# Preparing"
 
 # ╔═╡ 061ead31-5146-41f5-b072-6e0ac682e74e
+import Random.Xoshiro
 
+# ╔═╡ 6dcc76e2-b2ef-416d-a8f8-4bcac72956d1
+rng = Xoshiro(123)
+
+# ╔═╡ 6022d66c-e034-45ce-b145-faf971c97985
+df, df_test, df_dumped = partition(df0, 0.07, 0.03; stratify=df0.Churn, rng=rng)
+
+# ╔═╡ 16500c08-a4b5-4dbc-bca5-9baf40b2cc13
+md"# Splitting data"
+
+# ╔═╡ 799b0031-3fb8-46a8-945f-11001cb68026
+function split_data(df::DataFrames.DataFrame)
+	y, X = unpack(df, ==(:Churn), !=(:customerID))
+end
+
+# ╔═╡ c93aac1c-c093-4c38-a241-4dc2b73d5b58
+y, X = split_data(df)
+
+# ╔═╡ fae60371-73b0-4f14-a815-09de32878901
+intersect([:Churn, :customerID], schema(X).names)
+
+# ╔═╡ a514e91c-e756-4ea4-83fe-bab8ddf3d752
+ytest, Xtest = split_data(df_test)
 
 # ╔═╡ Cell order:
 # ╠═a91b8fe8-ffa0-11f1-968f-f9f8f0370da8
@@ -167,3 +190,10 @@ md"# Preparing"
 # ╠═6467f350-03d4-48af-8dac-dac2f838c396
 # ╟─44256a46-e4ca-4ec5-a46b-8d56a87db3d2
 # ╠═061ead31-5146-41f5-b072-6e0ac682e74e
+# ╠═6dcc76e2-b2ef-416d-a8f8-4bcac72956d1
+# ╠═6022d66c-e034-45ce-b145-faf971c97985
+# ╟─16500c08-a4b5-4dbc-bca5-9baf40b2cc13
+# ╠═799b0031-3fb8-46a8-945f-11001cb68026
+# ╠═c93aac1c-c093-4c38-a241-4dc2b73d5b58
+# ╠═fae60371-73b0-4f14-a815-09de32878901
+# ╠═a514e91c-e756-4ea4-83fe-bab8ddf3d752
