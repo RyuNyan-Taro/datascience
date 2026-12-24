@@ -1,0 +1,156 @@
+### A Pluto.jl notebook ###
+# v1.1.2
+
+using Markdown
+using InteractiveUtils
+
+# ╔═╡ 47722b28-ff78-11f1-8dc1-33a892b9b8c3
+begin
+	using Pkg
+	Pkg.activate("../")
+end
+
+# ╔═╡ d5adfb34-baca-46f1-a090-402df03903d5
+begin
+	using MLJ
+	import RDatasets: dataset
+	import DataFrames: DataFrame, select, Not, describe
+	using Random
+end
+
+# ╔═╡ 34c33665-0281-4876-bc0c-896459d2bca4
+using Plots
+
+# ╔═╡ 35c77afd-e896-406f-9176-f1b2a226faf5
+data = dataset("ISLR", "OJ")
+
+# ╔═╡ 35f7300d-ceed-4da4-a77d-857114008a3a
+feature_names = [
+	:PriceCH, :PriceMM, :DiscCH, :DiscMM, :SalePriceMM, :SalePriceCH,
+	:PriceDiff, :PctDiscMM, :PctDiscCH
+]
+
+# ╔═╡ 1dddbb82-2b02-416d-8dc7-8d1d7a028efc
+X = select(data, feature_names)
+
+# ╔═╡ a8a2a8e6-2418-4dc6-aadc-ab7c45b90c62
+Random.seed!(1515)
+
+# ╔═╡ 585e065b-a1ab-4f49-b171-62d231bdcf1f
+PCA = @load PCA pkg=MultivariateStats
+
+# ╔═╡ 270e4688-99de-4a54-8ec9-1991657b507c
+SPCA = Pipeline(
+	Standardizer(), 
+	PCA(variance_ratio=1-1e-4)
+)
+
+# ╔═╡ a2accdb9-007a-4f53-b582-705574326c5f
+spca = machine(SPCA, X)
+
+# ╔═╡ bab10e7c-ef71-40b8-83ab-07a273b7b15b
+fit!(spca)
+
+# ╔═╡ 9b98a889-70fc-4d72-b606-221b70286037
+W = MLJ.transform(spca, X)
+
+# ╔═╡ 7d49c741-4e85-441d-8fd0-69ec852387c5
+names(W)
+
+# ╔═╡ 8365dee4-5dc0-4aea-b208-0799bfaf263c
+rpca = report(spca).pca
+
+# ╔═╡ b5f17c5d-1a8b-41d0-b21f-a3e8a44a27ce
+cs = cumsum(rpca.principalvars ./ rpca.tvar)
+
+# ╔═╡ a7c61b05-c868-495a-80e8-671647596def
+
+
+# ╔═╡ bce1f0dd-cd31-495e-b86d-7cc212e3b482
+begin
+	Plots.bar(1:length(cs), cs, legend=false, size=((800,600)), ylim=(0, 1.1))
+	xlabel!("Number of PCA features")
+	ylabel!("Ratio of explained variance")
+	plot!(1:length(cs), cs, color="red", marker="o", linewidth=3)
+end
+
+# ╔═╡ f077881c-4cfe-4248-808c-e3686c90ac7e
+Random.seed!(1515)
+
+# ╔═╡ 3aba4bfa-0be3-4e88-ba94-89475df7e235
+KMeans = @load KMeans pkg=Clustering
+
+# ╔═╡ 5b99ac5e-1592-47c3-9531-057b66590e7a
+SPCA2 = Pipeline(
+	Standardizer(), 
+	PCA(), 
+	KMeans(k=3)
+)
+
+# ╔═╡ 6358a420-0678-4a9d-9411-5d373f2fba01
+spca2 = machine(SPCA2, X)
+
+# ╔═╡ 39ac07f6-e370-46bc-a730-fd80ba985913
+fit!(spca2)
+
+# ╔═╡ 9c7637d7-f4d0-421d-a046-11d5fc065de4
+assignments = report(spca2).k_means.assignments
+
+# ╔═╡ c138c96d-84bc-427e-b257-f7573733842b
+begin
+	mask1 = assignments .== 1
+	mask2 = assignments .== 2
+	mask3 = assignments .== 3
+end
+
+# ╔═╡ f1f76f09-c0de-4e7e-9981-5bf7323d4a2d
+begin
+	p = plot(size=(800, 600))
+	legend_items = ["Group 1", "Group 2", "Group 3"]
+	for (i, (m, c)) in enumerate(zip((mask1, mask2, mask3), ("red", "green", "blue")))
+		scatter!(p, W[m, 1], W[m, 2], color=c, label=legend_items[i])
+	end
+	plot(p)
+	xlabel!("PCA-1")
+	ylabel!("PCA-2")
+end
+
+# ╔═╡ 546babd2-1602-4dc5-b77a-dbb8779c6309
+begin
+	_p = plot(size=(800, 600))
+	_legend_items = ["Group 1", "Group 2", "Group 3"]
+	for (i, (m, c)) in enumerate(zip((mask1, mask2, mask3), ("red", "green", "blue")))
+		scatter!(_p, W[m, 2], W[m, 3], color=c, label=_legend_items[i])
+	end
+	plot(_p)
+	xlabel!("PCA-2")
+	ylabel!("PCA-3")
+end
+
+# ╔═╡ Cell order:
+# ╠═47722b28-ff78-11f1-8dc1-33a892b9b8c3
+# ╠═d5adfb34-baca-46f1-a090-402df03903d5
+# ╠═35c77afd-e896-406f-9176-f1b2a226faf5
+# ╠═35f7300d-ceed-4da4-a77d-857114008a3a
+# ╠═1dddbb82-2b02-416d-8dc7-8d1d7a028efc
+# ╠═a8a2a8e6-2418-4dc6-aadc-ab7c45b90c62
+# ╠═585e065b-a1ab-4f49-b171-62d231bdcf1f
+# ╠═270e4688-99de-4a54-8ec9-1991657b507c
+# ╠═a2accdb9-007a-4f53-b582-705574326c5f
+# ╠═bab10e7c-ef71-40b8-83ab-07a273b7b15b
+# ╠═9b98a889-70fc-4d72-b606-221b70286037
+# ╠═7d49c741-4e85-441d-8fd0-69ec852387c5
+# ╠═8365dee4-5dc0-4aea-b208-0799bfaf263c
+# ╠═b5f17c5d-1a8b-41d0-b21f-a3e8a44a27ce
+# ╠═34c33665-0281-4876-bc0c-896459d2bca4
+# ╠═a7c61b05-c868-495a-80e8-671647596def
+# ╠═bce1f0dd-cd31-495e-b86d-7cc212e3b482
+# ╠═f077881c-4cfe-4248-808c-e3686c90ac7e
+# ╠═3aba4bfa-0be3-4e88-ba94-89475df7e235
+# ╠═5b99ac5e-1592-47c3-9531-057b66590e7a
+# ╠═6358a420-0678-4a9d-9411-5d373f2fba01
+# ╠═39ac07f6-e370-46bc-a730-fd80ba985913
+# ╠═9c7637d7-f4d0-421d-a046-11d5fc065de4
+# ╠═c138c96d-84bc-427e-b257-f7573733842b
+# ╠═f1f76f09-c0de-4e7e-9981-5bf7323d4a2d
+# ╠═546babd2-1602-4dc5-b77a-dbb8779c6309
