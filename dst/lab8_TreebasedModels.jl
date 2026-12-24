@@ -139,6 +139,18 @@ rf = machine(rf_mdl, X_bos_coe, y_bos)
 # ╔═╡ f7cf9132-1f7d-4e25-a2ce-fe953a9a95d9
 fit!(rf, rows=train_bos)
 
+# ╔═╡ 8e55507f-345e-4b4d-8b76-88adb0eadca8
+XGBR = @load XGBoostRegressor
+
+# ╔═╡ 2cb5a8c3-7dea-44d7-b1ea-e66d7b4cce05
+xgb_mdl = XGBR(num_round=10, max_depth=10)
+
+# ╔═╡ 697abb0c-9c1a-4279-a465-829327ea86e9
+xgb = machine(xgb_mdl, X_bos_coe, y_bos, scitype_check_level=0)
+
+# ╔═╡ efbaa245-e806-492d-8965-92b570c1b70d
+fit!(xgb, rows=train_bos)
+
 # ╔═╡ 3e1814c4-38cc-43aa-bed0-9aedc73dbaa8
 misclassification_rate(ypred, y)
 
@@ -154,8 +166,8 @@ round(rms(ypred, y_bos[test_bos]), sigdigits=3)
 # ╔═╡ 80263033-76e4-48ab-9e39-b839046e7c1b
 round(mape(ypred, y_bos[test_bos]), sigdigits=3)
 
-# ╔═╡ 8e55507f-345e-4b4d-8b76-88adb0eadca8
-
+# ╔═╡ 46bf1845-6f45-4a0d-aa3b-174b3bcb7fcf
+round(rms(ypred, y_bos[test_bos]), sigdigits=3)
 
 # ╔═╡ e1224e76-90fb-45c0-9c67-0595a80be40a
 # ╠═╡ disabled = true
@@ -164,7 +176,13 @@ mtm = machine(tm, X, y)
   ╠═╡ =#
 
 # ╔═╡ c759a633-3b99-488a-8758-a1be99994939
+# ╠═╡ disabled = true
+#=╠═╡
 ypred = MLJ.predict(rf, rows=test_bos)
+  ╠═╡ =#
+
+# ╔═╡ 0d1f56db-0bb9-4797-bc14-24783d23c868
+ypred = MLJ.predict(xgb, rows=test_bos)
 
 # ╔═╡ 371e5bdb-5d27-4fc9-8b39-90b8ebab15dc
 # ╠═╡ disabled = true
@@ -271,3 +289,8 @@ ypred = predict_mode(mach, X)
 # ╠═c759a633-3b99-488a-8758-a1be99994939
 # ╠═80263033-76e4-48ab-9e39-b839046e7c1b
 # ╠═8e55507f-345e-4b4d-8b76-88adb0eadca8
+# ╠═2cb5a8c3-7dea-44d7-b1ea-e66d7b4cce05
+# ╠═697abb0c-9c1a-4279-a465-829327ea86e9
+# ╠═efbaa245-e806-492d-8965-92b570c1b70d
+# ╠═0d1f56db-0bb9-4797-bc14-24783d23c868
+# ╠═46bf1845-6f45-4a0d-aa3b-174b3bcb7fcf
