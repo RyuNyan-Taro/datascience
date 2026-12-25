@@ -2,7 +2,7 @@
 
 julia_version = "1.13.3"
 manifest_format = "2.1"
-project_hash = "8f8a94bdc8e8ac53aabd227f9f634109b1c0c681"
+project_hash = "24307564352b0ce130967d4f30bd72585dfd395c"
 
 [[deps.ARFFFiles]]
 deps = ["CategoricalArrays", "Dates", "OrderedCollections", "Parsers", "Tables"]
@@ -207,6 +207,12 @@ git-tree-sha1 = "59ba860cf4d7e2fe58f35c8d08cfe765b6c33655"
 registries = "General"
 uuid = "ab4f0b2a-ad5b-11e8-123f-65d77653426b"
 version = "0.6.5"
+
+[[deps.BSON]]
+git-tree-sha1 = "4c3e506685c527ac6a54ccc0c8c76fd6f91b42fb"
+registries = "General"
+uuid = "fbb218c0-5317-5bc6-957e-2ee96dd4b1f0"
+version = "0.3.9"
 
 [[deps.Base64]]
 uuid = "2a0f44e3-6c83-55bd-87e4-b1978d98bd5f"
@@ -721,6 +727,29 @@ git-tree-sha1 = "8a4be429317c42cfae6a7fc03c31bad1970c310d"
 registries = "General"
 uuid = "2702e6a9-849d-5ed8-8c21-79e8b8f9ee43"
 version = "0.0.20230411+1"
+
+[[deps.EvoTrees]]
+deps = ["BSON", "CategoricalArrays", "Distributions", "MLJModelInterface", "Random", "SpecialFunctions", "Statistics", "StatsBase", "Tables"]
+git-tree-sha1 = "59aebd5501bda617f4af299c67508ed451a3f3a7"
+registries = "General"
+uuid = "f6006082-12f8-11e9-0c9c-0d5d367ab1e5"
+version = "0.20.1"
+
+    [deps.EvoTrees.extensions]
+    EvoTreesAMDGPUExt = ["AMDGPU", "Atomix", "GPUArraysCore", "KernelAbstractions"]
+    EvoTreesCUDAExt = ["CUDA", "Atomix", "GPUArraysCore", "KernelAbstractions"]
+    EvoTreesKernelAbstractionsExt = ["Atomix", "GPUArraysCore", "KernelAbstractions"]
+    EvoTreesMakieExt = "Makie"
+    EvoTreesMetalExt = ["Atomix", "GPUArraysCore", "KernelAbstractions", "Metal"]
+
+    [deps.EvoTrees.weakdeps]
+    AMDGPU = "21141c5a-9bdb-4563-92ae-f87d6854732e"
+    Atomix = "a9b6321e-bd34-4604-b9c9-b65b8de01458"
+    CUDA = "052768ef-5323-5732-b1bb-66c8b64840ba"
+    GPUArraysCore = "46192b85-c4d5-4398-a991-12ede77f4527"
+    KernelAbstractions = "63c18a36-062a-441e-b654-da1e3ab1ce7c"
+    Makie = "ee78f7c6-11fb-53f2-987a-cfe4a2b5a57a"
+    Metal = "dde4c033-4e86-420c-a63e-0dd931031962"
 
 [[deps.ExactPredicates]]
 deps = ["IntervalArithmetic", "Random", "StaticArrays"]
