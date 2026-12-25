@@ -13,6 +13,9 @@ end
 # ╔═╡ cbef955f-de38-49f6-b946-f5059216f3b5
 using MLJ
 
+# ╔═╡ 106d2112-2d10-47b5-be6f-d575c36633be
+using Plots
+
 # ╔═╡ fd216154-d0be-4d75-8904-11560142083a
 md"# Warm up"
 
@@ -153,6 +156,95 @@ intersect([:Churn, :customerID], schema(X).names)
 # ╔═╡ a514e91c-e756-4ea4-83fe-bab8ddf3d752
 ytest, Xtest = split_data(df_test)
 
+# ╔═╡ 0983d13a-0586-40cd-9044-9c7373a49458
+md"# Loading a model"
+
+# ╔═╡ 346a99f8-3691-4aa2-839a-f97b529e9d38
+Booster = @load EvoTreeClassifier pkg=EvoTrees
+
+# ╔═╡ 549d596e-5c03-478e-a1eb-bb93372959f1
+booster = Booster(rng=Xoshiro(123))
+
+# ╔═╡ 133b915a-1edf-458c-93a5-64eedfb20577
+scitype(y) <: target_scitype(booster)
+
+# ╔═╡ cdf478d8-870e-4645-8ac4-61c184586099
+models(matching(X, y))
+
+# ╔═╡ 94da5c58-3d87-4a21-9ad8-8f88ab8677b2
+md"# Building"
+
+# ╔═╡ 9cc7470c-37c8-4635-9acc-0e262c696f24
+pipe = ContinuousEncoder() |> booster
+
+# ╔═╡ f134e9b9-25ac-48d9-b47a-6a32b2608c5f
+pipe.evo_tree_classifier.max_depth
+
+# ╔═╡ 72dab3eb-646b-4848-9cdb-a2df3db99f3c
+mach_pipe = machine(pipe, X, y)
+
+# ╔═╡ 5cd1310c-45f0-4eb7-9195-4a461c73dc70
+train, validation = partition(1:length(y), 0.7)
+
+# ╔═╡ b2694877-7426-4e5b-895d-87f115228210
+fit!(mach_pipe, rows=train)
+
+# ╔═╡ a99555cf-3a4f-4826-ae3d-496e41a40450
+fp = fitted_params(mach_pipe)
+
+# ╔═╡ e08c7901-76d1-4f91-90be-35e9d8e03e98
+keys(fp)
+
+# ╔═╡ 92a733c0-4576-4edb-b5b9-475a0c4b7342
+fp.evo_tree_classifier.fitresult
+
+# ╔═╡ 12a075eb-b6d6-4374-8e96-9aeeef3ec9bc
+fi = feature_importances(mach_pipe)
+
+# ╔═╡ e399fd52-ab1e-4311-a225-508717136840
+feature_importance_table = (feature=Symbol.(first.(fi)), importance=last.(fi)) |> DataFrames.DataFrame
+
+# ╔═╡ d33017c5-7eea-42d9-b5c4-0dc7d2997045
+y_hat = predict(mach_pipe, rows=validation)
+
+# ╔═╡ e2139e34-04be-41fa-8b36-8a80d07fa9b7
+print(
+    "Measurements:\n",
+    "  brier loss: ", brier_loss(y_hat, y[validation]), "\n",
+    "  auc:        ", auc(y_hat, y[validation]),                "\n",
+    "  accuracy:   ", accuracy(mode.(y_hat), y[validation])
+)
+
+# ╔═╡ 89164da8-359e-47ae-a8d1-e4a4dd623a1c
+confmat(mode.(y_hat), y[validation])
+
+# ╔═╡ e24ac7ba-8fb2-41b1-9593-2c053af3b11e
+Plots.scalefontsizes(0.85)
+
+# ╔═╡ c8cdf51c-022a-40f3-bfe9-9c430d36b97a
+roc = roc_curve(y_hat, y[validation])
+
+# ╔═╡ 61abff33-aefb-493c-a3e8-62e3b2493457
+plt = scatter(roc, legend=false)
+
+# ╔═╡ 9eaa34c1-b664-4d2a-970a-4d470cef45d9
+begin
+	plot!(plt, xlab="false positive rate", ylab="true positive rate")
+	plot!([0, 1], [0, 1], linewidth=2, linestyle=:dash, color=:black)
+end
+
+# ╔═╡ 9b11b6ea-60a6-483e-baa3-dd9a01c27c83
+e_pipe = evaluate(
+	pipe, X, y, 
+	resampling=StratifiedCV(nfolds=6, rng=rng), 
+	measures=[brier_loss, auc, accuracy], 
+	repeats=3, 
+	acceleration=CPUThreads()
+)
+
+# ╔═╡ d40b7539-ac2d-4eb6-91db-bddc84211547
+
+
 # ╔═╡ Cell order:
 # ╠═a91b8fe8-ffa0-11f1-968f-f9f8f0370da8
 # ╠═cbef955f-de38-49f6-b946-f5059216f3b5
@@ -197,3 +289,29 @@ ytest, Xtest = split_data(df_test)
 # ╠═c93aac1c-c093-4c38-a241-4dc2b73d5b58
 # ╠═fae60371-73b0-4f14-a815-09de32878901
 # ╠═a514e91c-e756-4ea4-83fe-bab8ddf3d752
+# ╟─0983d13a-0586-40cd-9044-9c7373a49458
+# ╠═346a99f8-3691-4aa2-839a-f97b529e9d38
+# ╠═549d596e-5c03-478e-a1eb-bb93372959f1
+# ╠═133b915a-1edf-458c-93a5-64eedfb20577
+# ╠═cdf478d8-870e-4645-8ac4-61c184586099
+# ╟─94da5c58-3d87-4a21-9ad8-8f88ab8677b2
+# ╠═9cc7470c-37c8-4635-9acc-0e262c696f24
+# ╠═f134e9b9-25ac-48d9-b47a-6a32b2608c5f
+# ╠═72dab3eb-646b-4848-9cdb-a2df3db99f3c
+# ╠═5cd1310c-45f0-4eb7-9195-4a461c73dc70
+# ╠═b2694877-7426-4e5b-895d-87f115228210
+# ╠═a99555cf-3a4f-4826-ae3d-496e41a40450
+# ╠═e08c7901-76d1-4f91-90be-35e9d8e03e98
+# ╠═92a733c0-4576-4edb-b5b9-475a0c4b7342
+# ╠═12a075eb-b6d6-4374-8e96-9aeeef3ec9bc
+# ╠═e399fd52-ab1e-4311-a225-508717136840
+# ╠═d33017c5-7eea-42d9-b5c4-0dc7d2997045
+# ╠═e2139e34-04be-41fa-8b36-8a80d07fa9b7
+# ╠═89164da8-359e-47ae-a8d1-e4a4dd623a1c
+# ╠═106d2112-2d10-47b5-be6f-d575c36633be
+# ╠═e24ac7ba-8fb2-41b1-9593-2c053af3b11e
+# ╠═c8cdf51c-022a-40f3-bfe9-9c430d36b97a
+# ╠═61abff33-aefb-493c-a3e8-62e3b2493457
+# ╠═9eaa34c1-b664-4d2a-970a-4d470cef45d9
+# ╠═9b11b6ea-60a6-483e-baa3-dd9a01c27c83
+# ╠═d40b7539-ac2d-4eb6-91db-bddc84211547
