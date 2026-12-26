@@ -243,7 +243,12 @@ e_pipe = evaluate(
 )
 
 # ╔═╡ d40b7539-ac2d-4eb6-91db-bddc84211547
+unimportant_features = filter(:importance => <(0.005), feature_importance_table).feature
 
+# ╔═╡ c462aa12-fc0e-41ac-9c3b-62c63d517558
+pipe2 = ContinuousEncoder() |> FeatureSelector(
+	features=unimportant_features, ignore=true
+) |> booster
 
 # ╔═╡ Cell order:
 # ╠═a91b8fe8-ffa0-11f1-968f-f9f8f0370da8
@@ -315,3 +320,4 @@ e_pipe = evaluate(
 # ╠═9eaa34c1-b664-4d2a-970a-4d470cef45d9
 # ╠═9b11b6ea-60a6-483e-baa3-dd9a01c27c83
 # ╠═d40b7539-ac2d-4eb6-91db-bddc84211547
+# ╠═c462aa12-fc0e-41ac-9c3b-62c63d517558
