@@ -243,6 +243,39 @@ e_pipe = evaluate(
 )
 
 # ╔═╡ d40b7539-ac2d-4eb6-91db-bddc84211547
+unimportant_features = filter(:importance => <(0.005), feature_importance_table).feature
+
+# ╔═╡ c462aa12-fc0e-41ac-9c3b-62c63d517558
+pipe2 = ContinuousEncoder() |> FeatureSelector(
+	features=unimportant_features, ignore=true
+) |> booster
+
+# ╔═╡ ff572526-2b76-4315-ac51-a6657dfddff9
+controls = [
+	Step(1), 
+	NumberSinceBest(4), 
+	TimeLimit(2/3600), 
+	InvalidValue()
+]
+
+# ╔═╡ 1cce071e-05ef-4e63-a07d-f23c7b646441
+iterated_pipe = IteratedModel(
+	model=pipe2, 
+	controls=controls, 
+	measure=brier_loss, 
+	resampling=Holdout(fraction_train=0.7)
+)
+
+# ╔═╡ 9c3122b3-bd76-4fbc-811b-234e80a65c00
+begin
+	mach_iterated_pipe = machine(iterated_pipe, X, y)
+	fit!(mach_iterated_pipe)
+end
+
+# ╔═╡ 6f9c60ad-bafd-45d1-9f8f-51d09d0db6c5
+md"# Hyper-parameter optimization (model tuning)"
+
+# ╔═╡ 44d95251-63da-43f9-a3a7-f20afca2e1ab
 
 
 # ╔═╡ Cell order:
@@ -315,3 +348,9 @@ e_pipe = evaluate(
 # ╠═9eaa34c1-b664-4d2a-970a-4d470cef45d9
 # ╠═9b11b6ea-60a6-483e-baa3-dd9a01c27c83
 # ╠═d40b7539-ac2d-4eb6-91db-bddc84211547
+# ╠═c462aa12-fc0e-41ac-9c3b-62c63d517558
+# ╠═ff572526-2b76-4315-ac51-a6657dfddff9
+# ╠═1cce071e-05ef-4e63-a07d-f23c7b646441
+# ╠═9c3122b3-bd76-4fbc-811b-234e80a65c00
+# ╟─6f9c60ad-bafd-45d1-9f8f-51d09d0db6c5
+# ╠═44d95251-63da-43f9-a3a7-f20afca2e1ab
