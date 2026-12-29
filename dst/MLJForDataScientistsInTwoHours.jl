@@ -276,7 +276,61 @@ end
 md"# Hyper-parameter optimization (model tuning)"
 
 # ╔═╡ 44d95251-63da-43f9-a3a7-f20afca2e1ab
+show(iterated_pipe, 2)
 
+# ╔═╡ e3f93463-c914-40a5-9beb-624d73e843ab
+begin
+	p1 = :(model.evo_tree_classifier.eta)
+	p2 = :(model.evo_tree_classifier.max_depth)
+	
+	r1 = range(iterated_pipe, p1, lower=-2, upper=-0.5, scale=x->10^x)
+	r2 = range(iterated_pipe, p2, lower=2, upper=6)
+end
+
+# ╔═╡ 722c1eb7-bbde-49c0-816b-f751622913c2
+tuning = RandomSearch(rng=rng)
+
+# ╔═╡ bd61953e-44b1-4f70-ad06-1fffc427039e
+tuned_iterated_pipe = TunedModel(
+	model=iterated_pipe, 
+	range=[r1, r2], 
+	tuning=tuning, 
+	measures=[brier_loss, auc, accuracy], 
+	resampling=StratifiedCV(nfolds=6, rng=rng), 
+	acceleration=CPUThreads(),
+	n=40
+)
+
+# ╔═╡ 901e130c-22e5-497c-a8b5-dbe1642e5d9d
+mach_tuned_iterated_pipe = machine(tuned_iterated_pipe, X, y)
+
+# ╔═╡ f33ac265-1b36-4861-b77b-9a6254dd1993
+fit!(mach_tuned_iterated_pipe)
+
+# ╔═╡ b5561b41-77ba-454f-8836-71dc4c3183a1
+rpt2 = report(mach_tuned_iterated_pipe)
+
+# ╔═╡ 7f5c507b-68cb-4529-a26e-675591b9f733
+best_booster = rpt2.best_model.model.evo_tree_classifier
+
+# ╔═╡ e8e9db0e-6850-4c15-8d3c-04876b12389b
+print(
+	"Optimal hyper-parameters: \n", 
+	"  max_depth: ", best_booster.max_depth, "\n",
+	"  eta:    ", best_booster.eta
+)
+
+# ╔═╡ 2c40e57f-85f2-4a89-85d3-275497c3b98b
+e_best = rpt2.best_history_entry
+
+# ╔═╡ c6ae3352-ad5c-426f-a210-66fbc699d1d5
+e_best.evaluation
+
+# ╔═╡ 863ae571-774b-43e2-8858-e7c1f9245d3a
+rpt2.best_report.controls |> collect
+
+# ╔═╡ 7c28144c-45d7-4b30-abfb-7a0b6417ccfb
+plot(mach_tuned_iterated_pipe, size=(600, 450))
 
 # ╔═╡ Cell order:
 # ╠═a91b8fe8-ffa0-11f1-968f-f9f8f0370da8
@@ -354,3 +408,15 @@ md"# Hyper-parameter optimization (model tuning)"
 # ╠═9c3122b3-bd76-4fbc-811b-234e80a65c00
 # ╟─6f9c60ad-bafd-45d1-9f8f-51d09d0db6c5
 # ╠═44d95251-63da-43f9-a3a7-f20afca2e1ab
+# ╠═e3f93463-c914-40a5-9beb-624d73e843ab
+# ╠═722c1eb7-bbde-49c0-816b-f751622913c2
+# ╠═bd61953e-44b1-4f70-ad06-1fffc427039e
+# ╠═901e130c-22e5-497c-a8b5-dbe1642e5d9d
+# ╠═f33ac265-1b36-4861-b77b-9a6254dd1993
+# ╠═b5561b41-77ba-454f-8836-71dc4c3183a1
+# ╠═7f5c507b-68cb-4529-a26e-675591b9f733
+# ╠═e8e9db0e-6850-4c15-8d3c-04876b12389b
+# ╠═2c40e57f-85f2-4a89-85d3-275497c3b98b
+# ╠═c6ae3352-ad5c-426f-a210-66fbc699d1d5
+# ╠═863ae571-774b-43e2-8858-e7c1f9245d3a
+# ╠═7c28144c-45d7-4b30-abfb-7a0b6417ccfb
