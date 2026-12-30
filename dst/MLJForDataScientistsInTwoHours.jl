@@ -354,6 +354,40 @@ e_tuned_iterated_pipe = evaluate(
 # ╔═╡ 63078f8f-2141-4f99-a706-35ef9007eed4
 e_pipe
 
+# ╔═╡ 88247fde-fe60-4959-b27c-c3f2a88e80ab
+md"# Testing the final model"
+
+# ╔═╡ f74c17e9-9632-460c-959e-7235e4390a3f
+mach_restored = machine(FILE)
+
+# ╔═╡ 8079bbdd-f163-4da1-a922-c995b66d6fcf
+y_hat_tuned = predict(mach_restored, Xtest)
+
+# ╔═╡ 167758ad-e442-4406-bcd0-bd808c44c01c
+y_hat_tuned[1]
+
+# ╔═╡ adc985f4-0a2c-43bb-9bf1-8f7b0af20f13
+print(
+	"Tuned model measurements on test:\n",
+	" brier loss: ", brier_loss(y_hat_tuned, ytest), "\n",
+	" auc:        ", auc(y_hat_tuned, ytest), "\n",
+	" accuracy:   ", accuracy(mode.(y_hat_tuned), ytest)
+)
+
+# ╔═╡ c5420628-8602-4626-ae8e-468cea221c14
+begin
+	mach_basic = machine(pipe, X, y)
+	fit!(mach_basic, verbosity=0)
+	y_hat_basic = predict(mach_basic, Xtest)
+
+	print(
+		"Basic model measurements on test:\n",
+		" brier loss: ", brier_loss(y_hat_basic, ytest), "\n",
+		" auc:        ", auc(y_hat_basic, ytest), "\n",
+		" accuracy:   ", accuracy(mode.(y_hat_basic), ytest)
+	)
+end
+
 # ╔═╡ Cell order:
 # ╠═a91b8fe8-ffa0-11f1-968f-f9f8f0370da8
 # ╠═cbef955f-de38-49f6-b946-f5059216f3b5
@@ -447,3 +481,9 @@ e_pipe
 # ╟─a108e7a0-5b72-4251-a2d0-a7a9d7abb4da
 # ╠═e8bc7bc9-c9b9-4554-bd6b-ccae97be5335
 # ╠═63078f8f-2141-4f99-a706-35ef9007eed4
+# ╠═88247fde-fe60-4959-b27c-c3f2a88e80ab
+# ╠═f74c17e9-9632-460c-959e-7235e4390a3f
+# ╠═8079bbdd-f163-4da1-a922-c995b66d6fcf
+# ╠═167758ad-e442-4406-bcd0-bd808c44c01c
+# ╠═adc985f4-0a2c-43bb-9bf1-8f7b0af20f13
+# ╠═c5420628-8602-4626-ae8e-468cea221c14
