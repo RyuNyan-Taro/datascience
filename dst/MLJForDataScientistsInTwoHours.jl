@@ -332,6 +332,28 @@ rpt2.best_report.controls |> collect
 # ╔═╡ 7c28144c-45d7-4b30-abfb-7a0b6417ccfb
 plot(mach_tuned_iterated_pipe, size=(600, 450))
 
+# ╔═╡ 3949e563-c431-4c30-9745-de6af3f5c74d
+md"# Saving our model"
+
+# ╔═╡ de7e74bf-ee9a-413e-85b8-09cc812c2ee9
+begin
+	FILE = joinpath(tempdir(), "tuned_iterated_pipe.jls")
+	MLJ.save(FILE, mach_tuned_iterated_pipe)
+end
+
+# ╔═╡ a108e7a0-5b72-4251-a2d0-a7a9d7abb4da
+md"# Final performance estimate"
+
+# ╔═╡ e8bc7bc9-c9b9-4554-bd6b-ccae97be5335
+e_tuned_iterated_pipe = evaluate(
+	tuned_iterated_pipe, X, y, 
+	resampling=StratifiedCV(nfolds=6, rng=rng), 
+	measures=[brier_loss, auc, accuracy]
+)
+
+# ╔═╡ 63078f8f-2141-4f99-a706-35ef9007eed4
+e_pipe
+
 # ╔═╡ Cell order:
 # ╠═a91b8fe8-ffa0-11f1-968f-f9f8f0370da8
 # ╠═cbef955f-de38-49f6-b946-f5059216f3b5
@@ -420,3 +442,8 @@ plot(mach_tuned_iterated_pipe, size=(600, 450))
 # ╠═c6ae3352-ad5c-426f-a210-66fbc699d1d5
 # ╠═863ae571-774b-43e2-8858-e7c1f9245d3a
 # ╠═7c28144c-45d7-4b30-abfb-7a0b6417ccfb
+# ╟─3949e563-c431-4c30-9745-de6af3f5c74d
+# ╠═de7e74bf-ee9a-413e-85b8-09cc812c2ee9
+# ╟─a108e7a0-5b72-4251-a2d0-a7a9d7abb4da
+# ╠═e8bc7bc9-c9b9-4554-bd6b-ccae97be5335
+# ╠═63078f8f-2141-4f99-a706-35ef9007eed4
