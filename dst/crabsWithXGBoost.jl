@@ -103,7 +103,10 @@ plot(mach)
 @show fitted_params(mach).best_model.colsample_bytree
 
 # ╔═╡ f67ca9e2-4a82-4a50-a0c7-b594e3d16b24
+y_hat = predict_mode(mach, rows=test)
 
+# ╔═╡ 2627d1b5-a383-40fb-bfc0-d8095e0ff07b
+round(accuracy(y_hat, y[test]), sigdigits=3)
 
 # ╔═╡ 8b4438bc-7ca4-4749-bdb7-6eadfd8d376c
 # ╠═╡ disabled = true
@@ -219,3 +222,4 @@ tuned_model = TunedModel(
 # ╠═28628c48-00fa-4ed2-9b44-11f93c865d8f
 # ╠═4b6af775-3ebe-440d-84dd-d01550201dd6
 # ╠═f67ca9e2-4a82-4a50-a0c7-b594e3d16b24
+# ╠═2627d1b5-a383-40fb-bfc0-d8095e0ff07b
